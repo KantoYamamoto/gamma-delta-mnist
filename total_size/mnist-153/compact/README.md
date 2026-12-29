@@ -2,15 +2,18 @@
 
 [MNIST Lab](../../../README.md) · [Complete programs](../../README.md) · [日本語](NOTES.ja.md) · [153-byte MIMO reference](../mimo/README.md) · [Validation code](verify.py)
 
-Our [140-byte program](fourier140.py) classifies **9,318 of 10,000** digits on the training holdout. It fits the 140-byte budget and needs 182 more correct digits on this split to reach 95%. The [published 147- and 149-byte programs](../../standalone/README.md) start with public weights. Here, every run starts with the first 50,000 MNIST **training** images and labels. No earlier program supplies its characters.
+Our [140-byte classifier](tabu140.py) got **9,257 of 10,000** official MNIST test digits right. It needs 243 more to reach 95%. On the 50,000 additional QMNIST images it scored **45,966 (91.932%)**. Both results are in the [comparison table](../../../README.md#complete-python-programs).
+
+The [published 147- and 149-byte programs](../../standalone/README.md) start with public weights. All the programs in this folder trace their weights to the first 50,000 MNIST training examples. The second 140-byte experiment starts from the first one's 48 characters.
 
 ## Results
 
-Each program takes a single raw image in `X` and leaves its decision in `p`. All sizes include the import, image transform, learned characters and final decision. Every score in this table uses the **last 10,000 training images**. These examples have been used for comparing methods. We kept the official MNIST test set out of this study.
+Each program takes a single raw image in `X` and leaves its decision in `p`. All sizes include the import, image transform, learned characters and final decision. Every score in this table uses the **last 10,000 training images**. These examples have been used for comparing methods. Only the second 140-byte program went on to the official test after we [froze its source](https://github.com/KantoYamamoto/mnist-lab/commit/b9d27e1fe1f692c7106b2d1723a607d4e664ae53).
 
 | Program | Bytes | Change | Correct out of 10,000 |
 | --- | ---: | --- | ---: |
 | [Fourier, 2 × 4](fourier140.py) | 140 | 48 characters and fourth-power remainders | 9,318 |
+| [Fourier with tabu search](tabu140.py) | 140 | Refit the same 48 characters | **9,329** |
 | [Fourier](fourier145.py) | 145 | Shorter complex transform | 9,281 |
 | [One-digit exponent](short146.py) | 146 | Start at the ninth power | 9,449 |
 | [PDA](pda147.py) | 147 | Start at the eleventh power | 9,440 |
@@ -27,9 +30,15 @@ The 152-byte model with inverted input missed the validation target by nine imag
 
 ## Saving five bytes with 48 characters
 
-The [trainer](train_fourier140.py) keeps two horizontal frequencies and four vertical frequencies in each of six channels. The 145-byte program used a 3 × 3 block, so this saves six characters. We spend one byte on a different weight formula. For each ASCII value `c`, digit `k` gets weight `(k + 3)**4 % c`. The program takes the largest complex score, with NumPy comparing the real part first.
+The [138-byte NumPy program by elcronos](https://github.com/elcronos/byte-sized-classifiers/blob/main/models/mnist/mnist_138_numpy.py) uses the same 2 × 4 crop with a different weight formula. Our [trainer](train_fourier140.py) keeps two horizontal frequencies and four vertical frequencies in each of six channels. The 145-byte program used a 3 × 3 block, so this saves six characters. We spend one byte on a different weight formula. For each ASCII value `c`, digit `k` gets weight `(k + 3)**4 % c`. The program takes the largest complex score, with NumPy comparing the real part first.
 
 We tried several layouts and formulas on the training split. With the final formula, random seeds 11, 27 and 43 gave 9,286, 9,318 and 9,264 correct predictions. Seed 27 had the lowest loss on the first 50,000 images. The trainer checks that the submitted code and the faster real-valued projection agree on every holdout image. Unrestricted weights on the same 48 features reach 9,638, a gap of 320 images. The 37-image gain over the 145-byte program compares two complete runs with different features, weights and searches.
+
+### Revisiting several characters at once
+
+A single substitution changes ten scores. If the next few edits simply reverse each other, the search can miss combinations that work well together. The [second trainer](train_tabu140.py) considers pairs and longer moves, temporarily bars reinstating recently removed characters and can accept a worse intermediate string. It keeps the lowest-loss string seen on the fitting set. This borrows short-term memory from [tabu search for signal detection](https://arxiv.org/abs/0911.4640). We use randomized durations without the paper's reactive cycle detection.
+
+With seed 771 and 60 rounds, five character positions changed. Fitting hits went from 45,898 to 45,937. Holdout hits rose from 9,318 to 9,329, 48 more than the 145-byte program. The two 140-byte scores differ by just 11 images, and we have no paired official comparison for these two programs. No history or search procedure is required at inference time.
 
 ## Where does accuracy go?
 
@@ -61,11 +70,12 @@ shasum -a 256 -c compact/classifiers.sha256
 python -B -m compact.verify
 ```
 
-Use a working copy to repeat training because each command regenerates its own outputs. The commands are independent. The combination experiment rebuilds its parents. We used CPython 3.11.18, NumPy 2.4.6 and single-threaded Accelerate on Apple Silicon. Numerical differences in other environments can change the search path.
+Use a working copy to repeat training because each command regenerates its own outputs. The tabu trainer reads the first 140-byte program. The combination experiment rebuilds its parents. We used CPython 3.11.18, NumPy 2.4.6 and single-threaded Accelerate on Apple Silicon. Numerical differences in other environments can change the search path.
 
 ```sh
 export VECLIB_MAXIMUM_THREADS=1 OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1
 python -B -m compact.train_fourier140
+python -B -m compact.train_tabu140
 python -B -m compact.train_fourier145
 python -B -m compact.train_short146
 python -B -m compact.train_pda147

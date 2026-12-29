@@ -4,6 +4,8 @@
 
 The model saves ten drawing instructions as numbers. At startup it turns each number into a curve and draws six variations of it. During inference it compares the input with each digit's reference in two feature spaces.
 
+The [transformed version](#varying-the-guides) keeps the file and both feature spaces fixed. The animation and the original algorithm below describe the baseline.
+
 ![Ten unperturbed curves. Above each curve is its class, below it the 20-bit generator ID.](../assets/numpy18-guides.png)
 
 Notice the unusual **4**. A reference earns its place by helping separate classes. It can look different from a typical handwritten example.
@@ -69,3 +71,18 @@ The original search used the first 50,000 training images for fitting and the re
 [Run the checks](../README.md#verify-the-predictions) on CPython 3.11 and NumPy 2.4.6. We checked all 120,000 predictions on Apple Silicon. Floating-point intermediates can differ across platforms. The [recorded hashes](../results.json) cover one byte per prediction in dataset order. The additional QMNIST evaluation skips the first 10,000 reconstructed MNIST images.
 
 [Rebuild the figures](../demo/README.md) · [MNIST image credits](../README.md#credits)
+
+## Varying the guides
+
+The [new scorer](transformed.py) draws the same six examples per digit. Before calculating their reference features it generates 12 additional sets. Each combines a slope parameter of ±0.12 or ±0.22 with a width adjustment of −0.6, 0 or +0.6. To thin or thicken a stroke, move each pixel 60% toward the minimum or maximum of the pixel and its four axial neighbors. For centered output coordinates `(x,y)`, sample `(x + s*y, y - s*x)` by bilinear interpolation with a black border. This rotates the reference and shrinks it slightly.
+
+For each digit separately, keep the original 75/25 blend of the two similarities in every view. Add that digit's original score to its maximum score over all 13 views, then take the highest-scoring digit. A variant that fits one digit well does not have to fit all ten. Only the reference drawings change, so one input feature extraction still suffices.
+
+| MNIST training subset | Original | Transformed | Fixed | Lost |
+| --- | ---: | ---: | ---: | ---: |
+| First 4,000, for design | 3,814 | 3,835 | 37 | 16 |
+| Last 10,000, for comparison | 9,540 | 9,570 | 70 | 40 |
+
+On the first 4,000 we compared changing orientation, width, horizontal stretch, and combinations, along with different score blends. In a separate experiment we changed only the exponent in the sketch projection from `-.55/2` to `-.75/2`. That raised the count from 4,297 to 4,304 on the first 4,500 but lowered it from 9,540 to 9,530 on the last 10,000. We retained the original exponent. These are development comparisons for an existing payload. The original curve search also used the last 10,000 for validation.
+
+The [training-only check](verify_transformed.py) verifies both sets of predictions. For the frozen test scores, source sizes and commands see the [comparison](README.md). The transformation settings are part of the Python source. No new learned file is shipped.

@@ -1,0 +1,9 @@
+1 1 teacher (48156, 9684) compressed (46703, 9393) loss 0.08825122418840094
+2 1 teacher (48134, 9676) compressed (46816, 9410) loss 0.08548640117184218
+3 2 teacher (48152, 9674) compressed (46882, 9401) loss 0.08477600238688385
+4 3 teacher (48157, 9680) compressed (46804, 9398) loss 0.08578356841443266
+3 4 teacher (48156, 9692) compressed (46689, 9375) loss 0.08908472845183649
+5 4 teacher (48156, 9679) compressed (46773, 9396) loss 0.08703730519692203
+5 3 teacher (48147, 9676) compressed (46879, 9434) loss 0.08374610497834528
+4 5 teacher (48160, 9691) compressed (46671, 9394) loss 0.0902267984208843
+Selected by fitting loss from numpy import*;g=gradient;p=argmin([*b' hxn.&h$-.y-ra$%_Z_1<IkxJGy!f[H_oQRsEfw;0u/-3GOR.b%qN~']**c_[11:21]@fft.irfftn(X*g(g(X),5,3,3)).T[:3,:3].flat)

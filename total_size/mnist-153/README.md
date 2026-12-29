@@ -4,6 +4,8 @@
 
 [**Consensus**](consensus.py) recognizes handwritten digits with **95.04% accuracy** on the official MNIST test set (9,504 of 10,000). The entire classifier fits in one line of Python. Its 153 printable ASCII bytes include the NumPy import, image processing, learned weights and final decision.
 
+A later [partial refit](mimo/README.md#refitting-part-of-the-string) reached **95.35%** at the same size. The [140-byte experiment](compact/README.md) reached **92.57%**. The animation and reproduction steps on this page cover Consensus.
+
 [Source](consensus.py) · [How it works](TECHNICAL.md) · [日本語の技術解説](NOTES.ja.md) · [Reproduce the result](#reproduce-the-result)
 
 <p align="center">

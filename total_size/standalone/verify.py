@@ -10,6 +10,8 @@ from mnist_data import ROOT, dataset
 
 
 PROGRAMS = {
+    "tabu140": "total_size/mnist-153/compact/tabu140.py",
+    "refocus": "total_size/mnist-153/mimo/trial_refocus.py",
     "mnist147": "total_size/standalone/mnist147.py",
     "mnist149": "total_size/standalone/mnist149.py",
     "consensus": "total_size/mnist-153/consensus.py",
@@ -46,7 +48,7 @@ def classify(program, image):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--all", action="store_true", help="also run Consensus and PDA")
+    parser.add_argument("--all", action="store_true", help="check every program in the comparison table")
     parser.add_argument("--extra", action="store_true", help="include 50,000 additional QMNIST images")
     parser.add_argument("--offline", action="store_true", help="check the sources and a synthetic 1 without downloads")
     args = parser.parse_args()

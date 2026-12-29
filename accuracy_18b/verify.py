@@ -8,6 +8,7 @@ import numpy as np
 
 from mnist_data import ROOT, dataset
 from .model import Classifier
+from .transformed import TransformedClassifier
 
 
 def check(model, split, expected):
@@ -29,6 +30,8 @@ def check(model, split, expected):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--transformed', action='store_true',
+                        help='use the same 18 bytes with rotated and width-adjusted guides')
     parser.add_argument('--extra', action='store_true', help='also check 50,000 QMNIST test images')
     parser.add_argument('--all', action='store_true', help='also check QMNIST and 60,000 MNIST training images')
     args = parser.parse_args()
@@ -38,16 +41,18 @@ def main():
     if args.all:
         splits.append('train')
 
+    key = 'transformed18' if args.transformed else 'numpy18'
     expected = json.loads((ROOT / 'results.json').read_text())
     payload = Path(__file__).with_name('18B.bin').read_bytes()
     for split in splits:
-        record = expected[split]['numpy18']
+        record = expected[split][key]
         if len(payload) != record['bytes'] or payload.hex() != record['hex']:
             raise SystemExit(f'Model bytes differ from the {split} record in results.json')
 
-    model = Classifier(payload)
+    model = TransformedClassifier(payload) if args.transformed else Classifier(payload)
+    print(type(model).__name__, flush=True)
     for split in splits:
-        check(model, split, expected[split]['numpy18'])
+        check(model, split, expected[split][key])
     print('All prediction digests match results.json.')
 
 

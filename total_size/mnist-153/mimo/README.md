@@ -2,14 +2,34 @@
 
 [Japanese notes](NOTES.ja.md) · [Complete classifier](candidate_covariance.py) · [Training code](train_pda.py) · [PDA details](PDA.md) · [Recorded results](results/)
 
-The [PDA classifier](candidate_covariance.py) got **9,510 of 10,000** official MNIST test images right. It fits in **153 printable ASCII bytes** including the import, feature extraction, learned weights and prediction. The [published Consensus classifier](../README.md) got 9,504. The difference is six examples on this particular test set. This small gap does not establish a general advantage.
+The [partial refit](trial_refocus.py) recognized **9,535 of 10,000** official MNIST test images in **153 printable ASCII bytes**. Compared with [PDA](candidate_covariance.py), it changes 11 of the 54 learned characters while keeping the image transform, weight formula and decision rule identical.
 
 | Program | Fitting set, 50,000 | Validation, 10,000 | Official test, 10,000 |
 | --- | ---: | ---: | ---: |
 | [Consensus](../consensus.py), published reference | 47,291 | 9,518 | 9,504 (95.04%) |
 | [PDA with covariance](candidate_covariance.py) | 47,329 | 9,531 | 9,510 (95.10%) |
+| [Partial refit](trial_refocus.py) | 47,349 | 9,533 | **9,535 (95.35%)** |
 
-## What changed
+## Refitting part of the string
+
+The [trainer](train_refocus.py) reads 12 earlier strings from this repository. For each round it mixes the current weights with the mean of the 12 decoded weight matrices. It discourages changes at a randomly chosen subset of 5 to 35 positions and lets the remaining positions adjust together. The next round uses a different subset. It ranks proposals on fitting examples, checks up to seven finalists on all 50,000 fitting images and retains the lowest-loss string. Only one 54-character string ships in the classifier.
+
+We tried four weights for the classification error term and four seeds per weight. Fourteen runs kept the original PDA solution. Two runs found the same alternative, with coefficient 0.12 and seed 1194 or 0.065 and seed 2392. We kept the offset at 475 for comparison. Recalibrating it to 469 gave 47,356 fitting hits and 9,532 validation hits. We selected the fixed-offset program during development and [committed it before testing](https://github.com/KantoYamamoto/mnist-lab/commit/b9d27e1fe1f692c7106b2d1723a607d4e664ae53).
+
+| Test set | PDA only correct | Refit only correct | Net gain | Refit accuracy |
+| --- | ---: | ---: | ---: | ---: |
+| MNIST, 10,000 | 94 | 119 | +25 | 95.35% |
+| Additional QMNIST, 50,000 | 570 | 596 | +26 | 94.656% |
+
+The lead on the reused training holdout was just two images. These measurements describe the two saved programs. They do not establish a reliable training advantage. The 153-byte program would need 65 more correct answers on MNIST to reach 96%.
+
+To reproduce this string, use the original checked-in parents and run `python -B -m mimo.train_refocus` under the [training settings](#reproduce). To verify both test sets, run `python -m total_size.standalone.verify --all --extra` from the repository root. The local `mimo.verify.official()` helper below checks the earlier PDA program only.
+
+### A related approach to test
+
+[Trainable Vector Quantization](https://arxiv.org/html/2610.41822v1) cites [QTIP](https://arxiv.org/abs/2406.11235) and reports results with the two methods combined. It keeps continuous weights for gradient updates while using quantized weights in the forward pass. For this classifier, a useful comparison would keep a continuous vector for each of the 54 positions during training, project it to one of the 93 legal characters at each forward pass and evaluate the final string at the same 153-byte budget. The partial refit above uses a discrete search. We have not evaluated this gradient estimator here.
+
+## How PDA chooses characters
 
 The program maps a digit to 54 measurements. Each of 54 learned ASCII characters controls one measurement's contributions to **all ten** digit scores. Editing one character can undo the benefit of an edit elsewhere. We used the idea behind [probabilistic data association in MIMO receivers](https://people.ece.ubc.ca/janm/Publications/jour_jwcn05.pdf) to resolve those interactions during training.
 
@@ -35,7 +55,7 @@ Use the file as supplied. A trailing newline would make it 154 bytes.
 
 ## Evaluation protocol
 
-The trainers fit on the first 50,000 MNIST training images. The last 10,000 are a development holdout reused for method comparisons. The choice among the three covariance runs used fitting loss. We chose the covariance method after comparing validation results, then froze its source and reproduced it byte for byte from the training data. Only this new program was evaluated on the official test set. Its result matched in [two Python and NumPy environments](results/frozen.txt). The reference score comes from the public experiment.
+The trainers fit on the first 50,000 MNIST training images. The last 10,000 are a development holdout reused for method comparisons. The choice among the three covariance runs used fitting loss. We chose the covariance method after comparing validation results, then froze its source and reproduced it byte for byte from the training data. In the original PDA experiment only the covariance program went to the official test. Its result matched in [two Python and NumPy environments](results/frozen.txt). The reference score comes from the public experiment.
 
 All scores in the following experiments refer to the development holdout. They are useful for comparing ideas, and are subject to selection effects. Training costs differ between experiments.
 
@@ -75,6 +95,10 @@ In a [separate experiment](diversity.py), we fitted six branches with different 
 - [Deskewing](SLANT.md) helped one selected student, but distillation from a deskewed teacher lost three of four paired comparisons with the raw-image control.
 - [Separate exposure for edge detection](OPTICS.md) improved on the 149-byte control. At 153 bytes, using the four extra bytes for a constant shift scored higher on both starts.
 
+### Does changing gradient spacing help?
+
+We compared eight versions of `X*g(g(X),a,b,b)`, where `g` is `numpy.gradient`. Relative to the other four channels, this multiplies the two copies of the first-derivative difference by `b/a`. All used powers 11 through 20, the same seed 11, and one covariance fit per setting. The spacing selected by fitting loss, `5,3,3`, raised validation hits from 9,393 for equal spacing to 9,434. The strongest unrestricted fit (`3,4,4`, 9,692) became the weakest compressed one (9,375). These variants fell short of PDA. See [all eight runs](results/spacing.txt) or run [`python -B -m mimo.train_spacing`](train_spacing.py). The check executes all eight 153-byte programs on each validation image.
+
 ## Reproduce
 
 Run the following commands from the `total_size/mnist-153/` directory. All experiments here share its `data/` folder. The two training files suffice for all experiments and the audit. Only the optional official check requires the two t10k files. These commands fetch the [standard MNIST files](https://github.com/cvdfoundation/mnist) and check their uncompressed contents.
@@ -93,7 +117,7 @@ python -B -m mimo.verify
 python -B -c 'from mimo import verify; verify.official()'
 ```
 
-The [audit](verify.py) runs all 18 saved programs on one validation image at a time, checks file length and character range, and compares hit counts with the [recorded values](results/checks.txt). Only execute trusted classifier files.
+The [audit](verify.py) runs all 19 saved programs on one validation image at a time, checks file length and character range, and compares hit counts with the [recorded values](results/checks.txt). Only execute trusted classifier files.
 
 For training, use a working copy because the scripts regenerate their output files. The reference used CPython 3.11.18, NumPy 2.4.6 and single-threaded Accelerate on Apple Silicon. Different floating-point libraries may change the discrete search. No pre-existing model is needed to run the PDA trainer.
 

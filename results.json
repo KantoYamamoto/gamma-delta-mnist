@@ -48,6 +48,27 @@
       "correct": 9510,
       "total": 10000,
       "predictions_sha256": "2d658d325ad4fc6788938c051631afb127f94237d46c193ca7ad450fafbf86b0"
+    },
+    "tabu140": {
+      "bytes": 140,
+      "source_sha256": "b8935ea5a394f6d3e0e32cb6731a7cb9e2ae40623bb8afa315cd189fc2ac37d1",
+      "correct": 9257,
+      "total": 10000,
+      "predictions_sha256": "479542fc6c41f0e607bf5df710c305c0f68f4f8e46605d49cbee984e11b5f1a0"
+    },
+    "refocus": {
+      "bytes": 153,
+      "source_sha256": "dbc31c7740ff14605a7ad426e590c43a783305735539886939f5f0a14cf841f2",
+      "correct": 9535,
+      "total": 10000,
+      "predictions_sha256": "5322a1422d2f288cde1ebd14cfc97b9d921912e498f7cf77fbaa0ec803c0cec9"
+    },
+    "transformed18": {
+      "bytes": 18,
+      "hex": "f10a8093e459fd1c3f8f8ed8ef040df2e531",
+      "correct": 9572,
+      "total": 10000,
+      "predictions_sha256": "8bde2240a67dbfb621ffba6e862688219e82e8cbe98b25ed7cc58e1f7c933605"
     }
   },
   "qmnist-test": {
@@ -99,6 +120,27 @@
       "correct": 47302,
       "total": 50000,
       "predictions_sha256": "3b691304f8bec1de6d2f64d823a7ca8e7261ebd56965899ee54a7eb1f01cdec3"
+    },
+    "tabu140": {
+      "bytes": 140,
+      "source_sha256": "b8935ea5a394f6d3e0e32cb6731a7cb9e2ae40623bb8afa315cd189fc2ac37d1",
+      "correct": 45966,
+      "total": 50000,
+      "predictions_sha256": "c63620802d6c32274d43edb05bc6242b891b807e422824ee6ae56d34e87a5246"
+    },
+    "refocus": {
+      "bytes": 153,
+      "source_sha256": "dbc31c7740ff14605a7ad426e590c43a783305735539886939f5f0a14cf841f2",
+      "correct": 47328,
+      "total": 50000,
+      "predictions_sha256": "abd12846a591318f02d6ccb4a3052cba0ce3dd76988b84f7079967f3ee3629c1"
+    },
+    "transformed18": {
+      "bytes": 18,
+      "hex": "f10a8093e459fd1c3f8f8ed8ef040df2e531",
+      "correct": 47674,
+      "total": 50000,
+      "predictions_sha256": "f42eda37a296afb8342d2a510681f9c355759d63ae17c475b47ca69f45c316b8"
     }
   },
   "train": {
@@ -108,6 +150,13 @@
       "correct": 57019,
       "total": 60000,
       "predictions_sha256": "1ad9e5754fc07f0f41ebb431ee996cabb2c5a2098fa339d813b0df0dd2f93ffe"
+    },
+    "transformed18": {
+      "bytes": 18,
+      "hex": "f10a8093e459fd1c3f8f8ed8ef040df2e531",
+      "correct": 57210,
+      "total": 60000,
+      "predictions_sha256": "bb318e3850aba6c4a44a7ed7b061aaec8c89e6ff7f0dbbd97ee25b1b5206e7f0"
     }
   }
 }

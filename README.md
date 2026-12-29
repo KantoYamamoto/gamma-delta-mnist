@@ -5,12 +5,12 @@ Three research directions explore how small a handwritten digit classifier can b
 | Research direction | What stays fixed | Where to start |
 | --- | --- | --- |
 | 1 · [Minimize model size](model_size/) | The recipient already has the inference code. Count only the learned file. | [γM, 20 B](model_size/sketch/) and [ΔM, 29 B](model_size/paired/) |
-| 2 · [Maximize accuracy at 18 bytes](accuracy_18b/) | The learned file must stay at 18 bytes. Compare prediction accuracy. | [NumPy baseline](accuracy_18b/model.py) · 95.48% on MNIST |
-| 3 · [Minimize total size](total_size/) | Count the full program, including inference and weights. | [147–149 B programs](total_size/standalone/) and [140–153 B experiments](total_size/mnist-153/) |
+| 2 · [Maximize accuracy at 18 bytes](accuracy_18b/) | The learned file must stay at 18 bytes. Compare prediction accuracy. | [Transformed guides](accuracy_18b/transformed.py) · 95.72% on MNIST |
+| 3 · [Minimize total size](total_size/) | Count the full program, including inference and weights. | [140 B · 92.57%](total_size/mnist-153/compact/) · [153 B · 95.35%](total_size/mnist-153/mimo/) |
 
 [日本語ガイド](docs/index.ja.md) · [Compare the sizes](#learned-model-files) · [Try the 18-byte model](#try-the-18-byte-model) · [Run complete programs](#run-the-comparison)
 
-An **18-byte model** needs a separate 17,517-byte Python implementation. The **149-byte program** includes its own inference code and weights, reaching 95.21% on MNIST. The two numbers answer different questions.
+The **18-byte file** reaches 95.72% on MNIST with 20,149 bytes of Python inference code. The **153-byte program** reaches 95.35% with its weights and inference code included. The [147-byte program](total_size/standalone/mnist147.py) is the smallest one here to clear 95% on the official test.
 
 The 18-byte file is also the smallest learned file in this repository. Its [single copy](accuracy_18b/18B.bin) lives with the fixed-budget experiment. The tracks share [dataset loading](mnist_data.py) and [recorded scores and prediction hashes](results.json). The [curve and weight demos](demo/README.md) share a renderer. Run commands from the repository root unless a guide changes directories.
 
@@ -26,29 +26,32 @@ python3.11 -m venv .venv
 
 ## Learned model files
 
-The smallest learned file stores 18 bytes. Its [custom inference program](accuracy_18b/model.py) adds 17,517 bytes. These experiments measure how little data someone needs to send when the recipient already has the matching code.
+The smallest learned file stores 18 bytes. Its [baseline inference program](accuracy_18b/model.py) adds 17,517 bytes. These experiments measure how little data someone needs to send when the recipient already has the matching code.
 
 | Model | Learned file | Inference source | File + source | MNIST · 10,000 | Extra QMNIST · 50,000 |
 | --- | ---: | ---: | ---: | ---: | ---: |
+| [Transformed guides](accuracy_18b/README.md#transformed-guides) | [18 B](accuracy_18b/18B.bin) | [20,149 B](accuracy_18b/transformed.py) | **20,167 B** | 95.72% | 95.348% |
 | [NumPy curves](accuracy_18b/technical.md) | [18 B](accuracy_18b/18B.bin) | [17,517 B](accuracy_18b/model.py) | **17,535 B** | 95.48% | 94.968% |
 | [γM · Gamma M](model_size/technical.md) | [20 B](model_size/sketch/model.bin) | [9,746 B](model_size/sketch/model.py) | **9,766 B** | 95.61% | 95.278% |
 | [ΔM · Delta M](model_size/technical.md) | [29 B](model_size/paired/model.bin) | [7,783 B](model_size/paired/model.py) | **7,812 B** | 96.79% | 96.522% |
 
-The smallest file has the **largest** combined size. We counted the source as published, including comments and helpers. For γM and ΔM this includes `model.py` plus [raster.c](model_size/sketch/raster.c) or [shapes.c](model_size/paired/shapes.c), respectively. These totals exclude libraries, build tools, training, evaluation and working memory.
+Both 18-byte classifiers use the same file. The transformed version adds 2,632 bytes to the baseline's 17,517 bytes of Python. We counted the source as published, including comments and helpers. For γM and ΔM this includes `model.py` plus [raster.c](model_size/sketch/raster.c) or [shapes.c](model_size/paired/shapes.c), respectively. These totals exclude libraries, build tools, training, evaluation and working memory.
 
-All three files contain nonprintable bytes and require a matching inference program. The 18-byte version uses Python and NumPy alone. The other two also use SciPy and compiled C. **None of these three models qualifies under [Cranmer's rules](https://x.com/MilesCranmer/status/2137489204334506114) as published.**
+The three distinct learned files contain nonprintable bytes and require a matching inference program. Both 18-byte versions use Python and NumPy alone. The other two also use SciPy and compiled C. **None of these models qualifies under [Cranmer's rules](https://x.com/MilesCranmer/status/2137489204334506114) as published.**
 
 <details>
 <summary>Check the byte counts from the repository root</summary>
 
 ```sh
+wc -c total_size/mnist-153/compact/tabu140.py total_size/mnist-153/mimo/trial_refocus.py
 wc -c total_size/standalone/mnist147.py total_size/standalone/mnist149.py total_size/mnist-153/consensus.py total_size/mnist-153/mimo/candidate_covariance.py
 wc -c accuracy_18b/18B.bin accuracy_18b/model.py
+wc -c accuracy_18b/18B.bin accuracy_18b/model.py accuracy_18b/transformed.py
 wc -c model_size/sketch/model.bin model_size/sketch/model.py model_size/sketch/raster.c
 wc -c model_size/paired/model.bin model_size/paired/model.py model_size/paired/shapes.c
 ```
 
-The first command shows each complete program on its own line. Each remaining command gives the combined size on its last line.
+The first two commands show each complete program on its own line. Each remaining command gives the combined size on its last line.
 
 </details>
 
@@ -114,7 +117,7 @@ print(paired.predict(images[:1], Path("model_size/paired/model.bin").read_bytes(
 
 ## Accuracy at 18 bytes
 
-The [18-byte experiment](accuracy_18b/) uses 95.48% as its MNIST baseline. Future variants can change the inference algorithm or select other curve IDs while keeping the learned file at exactly 18 bytes.
+The [transformed guides](accuracy_18b/README.md#transformed-guides) use the same ten curve IDs as the 95.48% baseline. Comparing each image with rotated, thinner and thicker drawings raises the score to **95.72%**. On the 10,000 test images, the change corrected 74 mistakes and introduced 50. The animation and example below use the baseline.
 
 ### How ten digits fit in 18 bytes
 
@@ -173,30 +176,34 @@ Run one command from the repository root. The verifier downloads the required da
 
 | Command | Data checked |
 | --- | --- |
+| `.venv/bin/python -m accuracy_18b.verify --transformed --extra` | Both test sets with the transformed guides, including single-image MNIST verification |
 | `.venv/bin/python -m accuracy_18b.verify` | 10,000 MNIST test images in batches and again individually in reverse order |
 | `.venv/bin/python -m accuracy_18b.verify --extra` | The same checks plus 50,000 additional QMNIST test images |
-| `.venv/bin/python -m accuracy_18b.verify --all` | Both tests plus 60,000 training images for a compatibility check |
+| `.venv/bin/python -m accuracy_18b.verify --all` | Both tests plus 60,000 training images for a baseline compatibility check |
 
-The NumPy implementation preserves all 120,000 predictions of the original 18-byte implementation. This repository includes the published file and its verifier. It omits the original search that selected the ten curves. The [model-size experiments](model_size/) include the training scripts for γM and ΔM.
+The baseline NumPy implementation preserves all 120,000 predictions of the original 18-byte implementation. This repository includes the published file and its verifier. It omits the original search that selected the ten curves. The [model-size experiments](model_size/) include the training scripts for γM and ΔM.
 
 ## Complete Python programs
 
-The [total-size experiments](total_size/) count the entire classifier. Each file takes one 28 × 28 `uint8` array in `X` and leaves one predicted digit in `p`. The byte count includes the NumPy import, image processing, all 54 learned characters and the final decision. The files contain printable ASCII and end without a newline.
+The [total-size experiments](total_size/) count the entire classifier. Each file takes one 28 × 28 `uint8` array in `X` and leaves one predicted digit in `p`. The byte count includes the NumPy import, image processing, all 48 or 54 learned characters and the final decision. The files contain printable ASCII and end without a newline.
 
 | Program | Size | How the weights were obtained | MNIST test · 10,000 | Additional QMNIST · 50,000 |
 | --- | ---: | --- | ---: | ---: |
+| [Fourier with tabu search](total_size/mnist-153/compact/tabu140.py) | **140 B** | Refined from the 48-character fit | 9,257 · 92.57% | 45,966 · 91.932% |
 | [Integer powers](total_size/standalone/mnist147.py) | **147 B** | Updated public weights | 9,508 · 95.08% | 47,147 · 94.294% |
-| [Add the input image](total_size/standalone/mnist149.py) | 149 B | Updated public weights | **9,521 · 95.21%** | 47,227 · 94.454% |
+| [Add the input image](total_size/standalone/mnist149.py) | 149 B | Updated public weights | 9,521 · 95.21% | 47,227 · 94.454% |
 | [Consensus](total_size/mnist-153/consensus.py) | 153 B | Six fits from scratch, compressed to one | 9,504 · 95.04% | 47,271 · 94.542% |
-| [MIMO detection](total_size/mnist-153/mimo/candidate_covariance.py) | 153 B | Probabilistic data association from scratch | 9,510 · 95.10% | **47,302 · 94.604%** |
+| [MIMO detection](total_size/mnist-153/mimo/candidate_covariance.py) | 153 B | Probabilistic data association from scratch | 9,510 · 95.10% | 47,302 · 94.604% |
+| [Partial refit](total_size/mnist-153/mimo/trial_refocus.py) | 153 B | Refit one string with guidance from 12 training runs | **9,535 · 95.35%** | **47,328 · 94.656%** |
 
 **Where to start**
 
+- [Partial refit](total_size/mnist-153/mimo/README.md#refitting-part-of-the-string) changes 11 of the PDA classifier's 54 characters. It gained 25 correct predictions on MNIST and 26 on the larger QMNIST set. It falls 65 images short of 96% on MNIST.
 - [147 and 149 bytes](total_size/standalone/README.md) show how integer powers turn one character into ten weights. Both differ by one weight byte from their [public counterparts](https://github.com/ajanraj/mnist/tree/4ff0f25e05d4c2d169a9d69134235d017bfe0a93/src/mnist/programs). We replayed the final search on MNIST training data. The full history of the inherited weights is unknown.
 - [Consensus](total_size/mnist-153/README.md) includes eight trained programs, a [derivation](total_size/mnist-153/TECHNICAL.md) and [preprocessing experiments](total_size/mnist-153/PREPROCESSING.md). Start here to train a model without existing weights.
 - [MIMO detection](total_size/mnist-153/mimo/README.md) treats the choice of each character as a signal affected by the others. Only 17 characters differ from Consensus. The technique won six of twelve paired training trials. The [replication results](total_size/mnist-153/mimo/results/replicate.txt) show how small the average difference was.
 
-[**Can we go shorter from scratch?**](total_size/mnist-153/compact/README.md) The [140-byte classifier](total_size/mnist-153/compact/fourier140.py) reached **93.18%** on the training holdout, 37 more correct digits than the 145-byte FFT program. The strongest of the 11 shorter programs reached 94.91% at 152 bytes. Those scores are kept separate from official test results.
+[**Can we go shorter from scratch?**](total_size/mnist-153/compact/README.md) On the training holdout the two 140-byte programs scored 93.18% and 93.29%. Only the second went to the official test, where it missed 95% by 243 images. The strongest of the 12 shorter programs on the holdout reached 94.91% at 152 bytes.
 
 These experiments follow the byte budget of [Miles Cranmer's 154-byte program](https://x.com/MilesCranmer/status/2137236204248764563). The scores were measured locally. QMNIST excludes the first 10,000 reconstructed MNIST examples.
 
