@@ -1,8 +1,10 @@
 """Build the technical guide's figures directly from the three models and MNIST."""
 from PIL import Image, ImageDraw, ImageFont
 
-from evaluate import ROOT, dataset, paired, sketch
-from numpy18 import model as numpy18
+from accuracy_18b import model as numpy18
+from mnist_data import ROOT, dataset
+from model_size.paired import model as paired
+from model_size.sketch import model as sketch
 
 OUT = ROOT / '.work' / 'demo'
 PURPLE = '#6531de'
@@ -40,8 +42,8 @@ def pairs():
 
 if __name__ == '__main__':
     OUT.mkdir(parents=True, exist_ok=True)
-    guides(sketch, sketch.decode((ROOT / 'sketch' / 'model.bin').read_bytes()), 'guides.png')
-    ids, _, _ = numpy18.decode((ROOT / 'numpy18' / '18B.bin').read_bytes())
+    guides(sketch, sketch.decode((ROOT / 'model_size' / 'sketch' / 'model.bin').read_bytes()), 'guides.png')
+    ids, _, _ = numpy18.decode((ROOT / 'accuracy_18b' / '18B.bin').read_bytes())
     guides(numpy18, ids, 'numpy18-guides.png')
     pairs()
     images, _ = dataset('t10k')

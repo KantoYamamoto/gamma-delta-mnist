@@ -7,8 +7,10 @@ from pathlib import Path
 import numpy as np
 from scipy.interpolate import PchipInterpolator
 
-from evaluate import ROOT, dataset, paired, sketch
-from numpy18 import model as numpy18
+from accuracy_18b import model as numpy18
+from mnist_data import ROOT, dataset
+from model_size.paired import model as paired
+from model_size.sketch import model as sketch
 
 OUT = ROOT / '.work' / 'demo'
 FPS = 20
@@ -114,7 +116,7 @@ def curve_scores(model, frames):
 
 def run_model(name, model, images, labels, frames):
     filename = '18B.bin' if name == 'numpy18' else 'model.bin'
-    weights = (ROOT / name / filename).read_bytes()
+    weights = Path(model.__file__).with_name(filename).read_bytes()
     results = json.loads((ROOT / 'results.json').read_text())['t10k'][name]
     if name == 'numpy18':
         classifier = model.Classifier(weights)

@@ -1,8 +1,8 @@
 # Rebuild the demos
 
-[Project overview](../README.md) · [18-byte technical guide](../docs/numpy18.md) · [18バイト版の技術解説](../docs/numpy18.ja.md)
+[Project overview](../README.md) · [18-byte technical guide](../accuracy_18b/technical.md) · [18バイト版の技術解説](../accuracy_18b/technical.ja.md)
 
-Run these commands in the repository root after [setting up Python](../README.md#run-the-evaluation). Rendering the animations also needs Google Chrome and Node.js 20 or newer.
+Run these commands in the repository root after [creating a virtual environment](../README.md#setup). Rendering the animations also needs Google Chrome and Node.js 20 or newer.
 
 ```sh
 .venv/bin/python -m pip install -r requirements-demo.txt

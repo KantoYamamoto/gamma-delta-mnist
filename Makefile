@@ -5,27 +5,27 @@ export VECLIB_MAXIMUM_THREADS := 1
 export OPENBLAS_NUM_THREADS := 1
 
 .PHONY: all check external reference train demo figures
-all: sketch/raster.so paired/shapes.so
+all: model_size/sketch/raster.so model_size/paired/shapes.so
 
 %.so: %.c
 	$(CC) $(CFLAGS) -shared $< -o $@ -lm
 
 check: all
-	$(PYTHON) evaluate.py --check --single
+	$(PYTHON) -m model_size.evaluate --check --single
 
 external: all
-	$(PYTHON) evaluate.py --check --extra
+	$(PYTHON) -m model_size.evaluate --check --extra
 
 reference: external
-	$(PYTHON) verification/reference.py
-	$(PYTHON) verification/check.py
+	$(PYTHON) -m model_size.verification.reference
+	$(PYTHON) -m model_size.verification.check
 
-train: all paired/loss.so
-	$(PYTHON) evaluate.py --training-data
-	$(PYTHON) -m sketch.train .work/mnist .work/sketch.bin
-	$(PYTHON) -m paired.train .work/mnist .work/paired.bin
-	cmp .work/sketch.bin sketch/model.bin
-	cmp .work/paired.bin paired/model.bin
+train: all model_size/paired/loss.so
+	$(PYTHON) -m model_size.evaluate --training-data
+	$(PYTHON) -m model_size.sketch.train .work/mnist .work/sketch.bin
+	$(PYTHON) -m model_size.paired.train .work/mnist .work/paired.bin
+	cmp .work/sketch.bin model_size/sketch/model.bin
+	cmp .work/paired.bin model_size/paired/model.bin
 
 demo: all
 	$(PYTHON) -m demo.prepare
