@@ -1,6 +1,6 @@
 # MNIST Lab
 
-Handwritten digit recognition in a few lines of Python. The experiments here ask how much of a classifier can fit in a **single printable program**, and what changes when only a **learned file** has to fit.
+Handwritten digit recognition in a few lines of Python. The most accurate complete program here uses **149 bytes** and scores **95.21%** on MNIST. The [smallest learned file](#learned-model-files) uses **18 bytes** and requires a separate inference program.
 
 [Complete programs](#complete-python-programs) · [Run the comparison](#run-the-comparison) · [18–29 byte models](#learned-model-files) · [日本語ガイド](docs/index.ja.md)
 
@@ -26,6 +26,8 @@ Each file takes one 28 × 28 `uint8` array in `X` and leaves one predicted digit
 - [147 and 149 bytes](standalone/README.md) show how integer powers turn one character into ten weights. Both differ by one weight byte from their [public counterparts](https://github.com/ajanraj/mnist/tree/4ff0f25e05d4c2d169a9d69134235d017bfe0a93/src/mnist/programs). We replayed the final search on MNIST training data. The full history of the inherited weights is unknown.
 - [Consensus](mnist-153/README.md) includes eight trained programs, a [derivation](mnist-153/TECHNICAL.md) and [preprocessing experiments](mnist-153/PREPROCESSING.md). Start here to train a model without existing weights.
 - [MIMO detection](mnist-153/mimo/README.md) treats the choice of each character as a signal affected by the others. Only 17 characters differ from Consensus. The technique won six of twelve paired training trials. The [replication results](mnist-153/mimo/results/replicate.txt) show how small the average difference was.
+
+[**Can we go shorter from scratch?**](mnist-153/compact/README.md) Ten new programs use 145 to 152 bytes. The best reached 94.91% on the training holdout. Those scores are kept separate from official test results.
 
 These experiments follow the byte budget of [Miles Cranmer's 154-byte program](https://x.com/MilesCranmer/status/2137236204248764563). The scores were measured locally. QMNIST excludes the first 10,000 reconstructed MNIST examples.
 

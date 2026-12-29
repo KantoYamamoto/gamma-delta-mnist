@@ -1,6 +1,6 @@
 # MNIST in 153 bytes
 
-[MNIST Lab](../README.md) · [MIMO experiments](mimo/README.md) · [MIMOの技術解説](mimo/NOTES.ja.md)
+[MNIST Lab](../README.md) · [Shorter programs](compact/README.md) · [MIMO experiments](mimo/README.md) · [MIMOの技術解説](mimo/NOTES.ja.md)
 
 [**Consensus**](consensus.py) recognizes handwritten digits with **95.04% accuracy** on the official MNIST test set (9,504 of 10,000). The entire classifier fits in one line of Python. Its 153 printable ASCII bytes include the NumPy import, image processing, learned weights and final decision.
 

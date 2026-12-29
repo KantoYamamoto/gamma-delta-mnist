@@ -1,0 +1,4 @@
+*14?.py -text
+student_*.py -text
+train_*.py text eol=lf
+combine_*.py text eol=lf
