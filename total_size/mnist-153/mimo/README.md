@@ -25,9 +25,9 @@ The lead on the reused training holdout was just two images. These measurements 
 
 To reproduce this string, use the original checked-in parents and run `python -B -m mimo.train_refocus` under the [training settings](#reproduce). To verify both test sets, run `python -m total_size.standalone.verify --all --extra` from the repository root. The local `mimo.verify.official()` helper below checks the earlier PDA program only.
 
-### A related approach to test
+### Can a straight-through estimator beat the partial refit?
 
-[Trainable Vector Quantization](https://arxiv.org/html/2610.41822v1) cites [QTIP](https://arxiv.org/abs/2406.11235) and reports results with the two methods combined. It keeps continuous weights for gradient updates while using quantized weights in the forward pass. For this classifier, a useful comparison would keep a continuous vector for each of the 54 positions during training, project it to one of the 93 legal characters at each forward pass and evaluate the final string at the same 153-byte budget. The partial refit above uses a discrete search. We have not evaluated this gradient estimator here.
+We [tested trainable vector quantization](../tvq/README.md) with the same 54-character decoder. The selected TVQ program reached 9,494 hits on the training holdout after discrete search, compared with 9,482 for rounding followed by the same search. The existing partial refit stayed ahead at 9,533. Starting TVQ at that existing string did not improve it.
 
 ## How PDA chooses characters
 
