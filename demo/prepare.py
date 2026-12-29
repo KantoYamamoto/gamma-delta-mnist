@@ -1,4 +1,4 @@
-"""Run both verified models on the visible ink at every stage of the animation."""
+"""Run the three verified models on the visible ink at every stage of the animation."""
 import base64
 import hashlib
 import json
@@ -8,6 +8,7 @@ import numpy as np
 from scipy.interpolate import PchipInterpolator
 
 from evaluate import ROOT, dataset, paired, sketch
+from numpy18 import model as numpy18
 
 OUT = ROOT / '.work' / 'demo'
 FPS = 20
@@ -84,16 +85,53 @@ def sequence(images):
     return np.stack([s[0] for s in stages]), [s[1] for s in stages], timeline
 
 
+def curve_scores(model, frames):
+    """Map the two winning cosine scores back to the 25 input regions."""
+    x = numpy18.sketch_features(frames) - model._sketch_center
+    y = numpy18.paired_features(frames) - model._paired_center
+
+    def project(features, axes, guides):
+        transformed = features @ axes
+        norm = np.maximum(np.linalg.norm(transformed, axis=1, keepdims=True), 1e-6)
+        return (transformed / norm) @ guides, norm
+
+    a, norm_a = project(x, model._sketch_axes, model._sketch_guides)
+    b, norm_b = project(y, model._paired_axes, model._paired_guides)
+    weight = model._weight
+    scores = (1 - weight) * a + weight * b
+    winners = scores.argmax(1)
+
+    # The two descriptors flatten their regions in different orders.
+    first = x * (model._sketch_axes @ model._sketch_guides[:, winners]).T / norm_a
+    second = y * (model._paired_axes @ model._paired_guides[:, winners]).T / norm_b
+    shape = first.reshape(-1, 10, 25).sum(1)
+    paired_grid = second[:, :150].reshape(-1, 25, 6).sum(2)
+    paired_grid += second[:, 150:].reshape(-1, 25, 9).sum(2)
+    tiles = (1 - weight) * shape + weight * paired_grid
+    np.testing.assert_allclose(tiles.sum(1), scores.max(1), rtol=1e-5, atol=1e-6)
+    return scores, tiles
+
+
 def run_model(name, model, images, labels, frames):
-    weights = (ROOT / name / 'model.bin').read_bytes()
+    filename = '18B.bin' if name == 'numpy18' else 'model.bin'
+    weights = (ROOT / name / filename).read_bytes()
     results = json.loads((ROOT / 'results.json').read_text())['t10k'][name]
-    full = model.predict(images,weights).astype('u1')
+    if name == 'numpy18':
+        classifier = model.Classifier(weights)
+        predict = classifier.predict
+    else:
+        def predict(batch):
+            return model.predict(batch, weights)
+
+    full = predict(images).astype('u1')
     correct = int((full == labels).sum())
     if (weights.hex() != results['hex'] or len(weights) != results['bytes'] or
             correct != results['correct'] or
             hashlib.sha256(full.tobytes()).hexdigest() != results['predictions_sha256']):
         raise ValueError(f'Full test set mismatch for {name}')
-    if name == 'sketch':
+    if name == 'numpy18':
+        logits, tiles = curve_scores(classifier, frames)
+    elif name == 'sketch':
         center, matrix = sketch.classifier(weights)
         features = sketch.describe(frames) - center
         logits = features @ matrix
@@ -105,7 +143,7 @@ def run_model(name, model, images, labels, frames):
     else:
         tiles = paired.project(frames,18)
         logits = tiles @ paired.unpack(weights)
-    predictions = model.predict(frames,weights)
+    predictions = predict(frames)
     np.testing.assert_array_equal(predictions,logits.argmax(1))
     for n, (_, index, _) in enumerate(WRITING):
         if predictions[(n+1)*DRAW] != full[index]:
@@ -113,10 +151,11 @@ def run_model(name, model, images, labels, frames):
     # Scores are relative within each frame, not class probabilities.
     bars = (logits-logits.min(axis=1,keepdims=True))/np.ptp(logits,axis=1,keepdims=True)
     intensity = np.clip(tiles/np.quantile(abs(tiles),.94),-1,1)
-    return dict(name=name, symbol='γM' if name == 'sketch' else 'ΔM',
+    symbol = {'numpy18': 'NumPy', 'sketch': 'γM', 'paired': 'ΔM'}[name]
+    return dict(name=name, symbol=symbol,
                 size=len(weights), hex=weights.hex(), correct=correct,
                 total=len(labels), bars=bars.astype(float).round(6).tolist(),
-                prediction=predictions.tolist(), tiles=intensity.round(6).astype(float).tolist())
+                prediction=predictions.tolist(), tiles=intensity.astype(float).round(6).tolist())
 
 
 if __name__ == '__main__':
@@ -125,7 +164,7 @@ if __name__ == '__main__':
     frames, tips, order = sequence(original)
     common = dict(fps=FPS, order=order, pen=tips,
                   pixels=[base64.b64encode(img.tobytes()).decode() for img in frames])
-    for name, model in [('sketch',sketch),('paired',paired)]:
+    for name, model in [('numpy18', numpy18), ('sketch', sketch), ('paired', paired)]:
         data = run_model(name,model,original,targets,frames)
         print(name, data['correct'], data['hex'])
         print(' '.join(''.join(map(str, data['prediction'][1+i*DRAW:1+(i+1)*DRAW])) for i in range(10)))

@@ -18,7 +18,7 @@ const browser = await chromium.launch({
 try {
   const page = await browser.newPage({viewport:{width:1080,height:1080},offline:true});
   page.on('pageerror',e=>{throw e});
-  for(const [name,filename] of [['sketch','gamma-m'],['paired','delta-m']]) {
+  for(const [name,filename] of [['numpy18','numpy18'],['sketch','gamma-m'],['paired','delta-m']]) {
     const json = readFileSync(join(tmp,name+'.json'),'utf8');
     const {size,order,fps,symbol} = JSON.parse(json);
     const file = join(tmp,filename);

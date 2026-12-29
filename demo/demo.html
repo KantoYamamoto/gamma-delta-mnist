@@ -23,7 +23,8 @@ const font = '"Helvetica Neue", Helvetica, Arial, sans-serif';
 const mono = 'Menlo, "DejaVu Sans Mono", Consolas, monospace';
 const purple = '#6531de', pale = '#c5b5ef', green = '#00765d';
 const black = '#141419', gray = '#6a6a76';
-const sketch = demo.name === 'sketch';
+const compact = demo.name === 'numpy18';
+const regions = compact || demo.name === 'sketch';
 
 function text(word, x, base, size, color, weight=700, align='center', family=font) {
   ctx.font = weight + ' ' + size + 'px ' + family;
@@ -54,12 +55,15 @@ function arrow(x) {
 function header() {
   ctx.fillStyle = '#fff';
   ctx.fillRect(0,0,1080,1080);
-  text(demo.symbol,50,108,76,purple,700,'left');
-  const label = 50 + ctx.measureText(demo.symbol).width + 27;
+  const lead = compact ? demo.size+' bytes' : demo.symbol;
+  text(lead,50,108,76,purple,700,'left');
+  const label = 50 + ctx.measureText(lead).width + 27;
   text('MNIST',label,102,52,black,700,'left');
-  const dot = label + ctx.measureText('MNIST').width + 29;
-  text('·',dot,101,48,gray);
-  text(demo.size+' bytes',dot+29,102,52,purple,700,'left');
+  if (!compact) {
+    const dot = label + ctx.measureText('MNIST').width + 29;
+    text('·',dot,101,48,gray);
+    text(demo.size+' bytes',dot+29,102,52,purple,700,'left');
+  }
   const percent = (100*demo.correct/demo.total).toFixed(2);
   text(percent+'%',1030,85,56,black,700,'right');
   const asNumber = n => n.toLocaleString('en-US');
@@ -69,16 +73,24 @@ function header() {
   arrow(375);
   arrow(767);
   text('28 × 28',202,545,30,black);
-  text(sketch ? '25 regions' : '18 features',594,545,30,black);
+  text(regions ? '25 regions' : '18 features',594,545,30,black);
   text('Prediction',933,545,30,black);
   text('Relative class scores',540,623,27,gray,500);
   ctx.fillStyle = '#dedee2';
   ctx.fillRect(50,814,980,2);
   text(demo.size+' bytes in hex',50,873,32,purple,700,'left');
-  const note = sketch ? '10 curve IDs' : 'Weights included';
+  const note = regions ? '10 curve IDs' : 'Weights included';
   text(note+'   ·   Runtime excluded',1030,871,27,gray,500,'right');
   // The two lines contain every byte of the file, in file order.
-  if (sketch) {
+  if (compact) {
+    const cols = 3;
+    const width = demo.size / cols;
+    for (let i=0; i<cols*2; i++) {
+      const group = demo.hex.slice(i*width, (i+1)*width);
+      const x = 50 + (i%cols+.5)*980/cols;
+      text(group,x,952+70*Math.floor(i/cols),64,green,700,'center',mono);
+    }
+  } else if (regions) {
     demo.hex.match(/.{4}/g).forEach((s,i) => {
       text(s,137+201.5*(i%5),952+67*Math.floor(i/5),57,green,700,'center',mono);
     });
@@ -118,8 +130,8 @@ function render(n) {
     ctx.strokeStyle = '#fff';
     ctx.stroke();
   }
-  const cols = sketch ? 5 : 6, rows = sketch ? 5 : 3;
-  const pitch = sketch ? 55 : 50;
+  const cols = regions ? 5 : 6, rows = regions ? 5 : 3;
+  const pitch = regions ? 55 : 50;
   const side = pitch-6;
   demo.tiles[key].forEach((v,k) => {
     const x = 594+(k%cols-(cols-1)/2)*pitch;
@@ -135,7 +147,7 @@ function render(n) {
     text(String(j),x,784,30,j===result?purple:'#60606e');
   });
 }
-document.title = demo.symbol+' · MNIST in '+demo.size+' bytes';
+document.title = (compact ? '' : demo.symbol+' · ')+'MNIST in '+demo.size+' bytes';
 render(0);
 if (!location.hash.includes('render')) {
   let running = !matchMedia('(prefers-reduced-motion: reduce)').matches;

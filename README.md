@@ -1,24 +1,69 @@
-# γM and ΔM · MNIST in 20 and 29 bytes
+# MNIST in 18, 20 and 29 bytes
 
-**γM** recognizes 95.61% of the MNIST test digits with a 20-byte model file. **ΔM** reaches 96.79% with 29 bytes. Both trade computation at startup for a smaller file.
+The **18-byte model** reads **9,548 of 10,000** handwritten digits correctly using Python and NumPy. It decodes ten curve IDs, draws a reference for each digit and compares the input with those references in two ways.
 
-[How it works](docs/technical.md) · [技術解説（日本語）](docs/technical.ja.md) · [Run the evaluation](#run-the-evaluation) · [Rebuild the demos](demo/README.md)
+[Try the 18-byte model](#try-the-18-byte-model) · [Technical guide](docs/numpy18.md) · [技術解説（日本語）](docs/numpy18.ja.md) · [Rebuild the demos](demo/README.md)
+
+<p align="center">
+  <a href="assets/numpy18.gif"><img src="assets/numpy18.gif" width="480" alt="The 18-byte model classifies MNIST digits as they are drawn. A 5 by 5 grid shows which regions support the current prediction."></a>
+</p>
+
+Watch the first **2**. Halfway through the stroke, the model reads a **7**. As the pen draws the base, it switches to **2**. Each prediction uses only the visible ink. The animation estimates stroke order from the finished images.
+
+| Model | Learned file | MNIST test · 10,000 | Additional QMNIST · 50,000 |
+| --- | ---: | ---: | ---: |
+| [NumPy curve model](docs/numpy18.md) | [18 bytes](numpy18/18B.bin) | 9,548 · **95.48%** | 47,484 · 94.968% |
+| γM · Gamma M | [20 bytes](sketch/model.bin) | 9,561 · **95.61%** | 47,639 · 95.278% |
+| ΔM · Delta M | [29 bytes](paired/model.bin) | 9,679 · **96.79%** | 48,261 · 96.522% |
+
+**What counts toward the size?** The table counts every byte of each learned binary file, including the parameters for unpacking it. The inference code, libraries, generated tables and working memory are separate. For example, the [18-byte model's Python source](numpy18/model.py) takes 17,517 bytes.
+
+## Try the 18-byte model
+
+From a fresh checkout, run this offline example after installing NumPy. No compiler, SciPy or MNIST download is needed for the example.
+
+```sh
+git clone https://github.com/KantoYamamoto/gamma-delta-mnist.git
+cd gamma-delta-mnist
+python3.11 -m venv .venv
+.venv/bin/python -m pip install -r numpy18/requirements.txt
+.venv/bin/python -m numpy18.example
+```
+
+The example draws three simple digits and prints `Single image 1` and `Batch [1 7 0]`. Keep the classifier in memory to reuse the reference curves. Initialization took about five seconds on the test Mac.
+
+```python
+from pathlib import Path
+import numpy as np
+from numpy18.model import Classifier
+
+classifier = Classifier(Path("numpy18/18B.bin").read_bytes())
+image = np.zeros((28, 28), dtype=np.uint8)
+image[4:24, 12:15] = 255
+print(classifier(image))                # 1
+print(classifier.predict(image[None]))  # [1]
+```
+
+Use bright strokes on a dark background. For a batch, pass a `uint8` array of shape `(N, 28, 28)`.
+
+### Verify the predictions
+
+Run one command from the repository root. The verifier downloads the required data into `.work/mnist/`, checks the [archive digests](data.sha256) and IDX headers, then compares the prediction sequence with [results.json](results.json).
+
+| Command | Data checked |
+| --- | --- |
+| `.venv/bin/python -m numpy18.verify` | 10,000 MNIST test images in batches and again individually in reverse order |
+| `.venv/bin/python -m numpy18.verify --extra` | The same checks plus 50,000 additional QMNIST test images |
+| `.venv/bin/python -m numpy18.verify --all` | Both tests plus 60,000 training images for a compatibility check |
+
+The NumPy implementation preserves all 120,000 predictions of the original 18-byte implementation. The [English](docs/numpy18.md) and [Japanese](docs/numpy18.ja.md) guides show the bit layout, the decoded curves and two examples of how the scores interact. This release includes inference and verification for the 18-byte file. The training scripts below cover γM and ΔM.
+
+## γM and ΔM
 
 <p align="center">
   <a href="assets/gamma-m.gif"><img src="assets/gamma-m.gif" width="400" alt="γM classifies a digit as it is drawn. The center grid shows how each region contributes to the prediction."></a>
   <a href="assets/delta-m.gif"><img src="assets/delta-m.gif" width="400" alt="ΔM classifies the same digits, showing its 18 features and the relative score for each digit."></a>
 </p>
-
-Watch the first **2**. Both classifiers briefly predict **7**, then switch to **2** as the bottom stroke appears. The pen motion is estimated from still images. Each prediction uses only the ink visible at that step.
-
-| Model | Learned file | MNIST test · 10,000 | Additional QMNIST · 50,000 |
-| --- | ---: | ---: | ---: |
-| γM · Gamma M | [20 bytes](sketch/model.bin) | 9,561 · **95.61%** | 47,639 · 95.278% |
-| ΔM · Delta M | [29 bytes](paired/model.bin) | 9,679 · **96.79%** | 48,261 · 96.522% |
-
-**What counts toward the size?** Every byte of each trained `model.bin`, including the parameters needed to unpack it. Each model requires its own inference code, fixed generators, numerical libraries, generated tables and working memory. Those are outside the byte count.
-
-## What fits in a few bytes?
 
 **γM stores a drawing recipe for each digit.** The classifier turns ten IDs into curves γ(t), draws six variants of each and averages their features. The trainer chooses the curves and their shared encoding together, saving five bytes over ten independent 20-bit IDs.
 
@@ -26,16 +71,13 @@ Watch the first **2**. Both classifiers briefly predict **7**, then switch to **
 
 **ΔM uses changes in handwriting to choose features.** The classifier draws each of 4,096 synthetic curves twice. Differences within each pair help it find 18 features that vary between shapes but stay stable across changes in penmanship. The learned file holds one seed and 18 indices that recover 180 weights.
 
-The [technical guide](docs/technical.md) decodes both files by hand and shows examples where the models disagree.
+The [English](docs/technical.md) and [Japanese](docs/technical.ja.md) guides decode the 20- and 29-byte files and show examples where the two classifiers disagree.
 
 ## Run the evaluation
 
-The evaluation needs Python 3.11, Make and a C11 compiler. Tested on Apple Silicon with macOS. The first run downloads the MNIST test files into `.work/mnist/` and verifies their [SHA-256 digests](data.sha256) and IDX headers.
+To evaluate **γM and ΔM**, use the same checkout and virtual environment as above. These two implementations also need SciPy, Make and a C11 compiler. Tested on Apple Silicon with macOS.
 
 ```sh
-git clone https://github.com/KantoYamamoto/gamma-delta-mnist.git
-cd gamma-delta-mnist
-python3.11 -m venv .venv
 .venv/bin/python -m pip install -r requirements.txt
 make check
 ```
@@ -45,8 +87,8 @@ Expect **9,561** correct predictions for `sketch` (γM) and **9,679** for `paire
 | Command | What it checks |
 | --- | --- |
 | `make external` | Evaluate the additional 50,000 [QMNIST](https://github.com/facebookresearch/qmnist) test images, skipping the first 10,000 reconstructed MNIST examples. |
-| `make reference` | Repeat both evaluations with a [separate NumPy/SciPy implementation](verification/reference.py) and verify all 120,000 predictions. |
-| `make train` | Refit on the first 50,000 MNIST training images, report validation results on the remaining 10,000, and compare both files byte for byte. |
+| `make reference` | Recheck γM and ΔM with a [separate NumPy/SciPy implementation](verification/reference.py) and verify all 120,000 predictions. |
+| `make train` | Refit γM and ΔM on the first 50,000 MNIST training images, report validation results on the remaining 10,000, and compare both files byte for byte. |
 
 Retraining can take several minutes. Hardware and numerical libraries can affect the search. All commands cache the required datasets locally.
 
@@ -67,4 +109,4 @@ print(paired.predict(images[:1], Path("paired/model.bin").read_bytes()))  # [7]
 
 The [32-byte MNIST demo](https://x.com/PrateekVJoshi/status/2137722802421842348) inspired the experiment and visual layout. [λM](https://github.com/Gabfuwak/lambda-m) and [λM in binary](https://github.com/RishTheFish21/lambda-m-binary) informed the work on compact models, stroke features and synthetic handwriting.
 
-[MNIST](https://www.tensorflow.org/datasets/catalog/mnist) by Yann LeCun, Corinna Cortes and Christopher J. C. Burges. The GIFs and the three MNIST examples in the guides enlarge and invert the digits. The GIFs also animate estimated pen paths. These adaptations are shared under [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/). See the [dataset terms](https://keras.io/api/datasets/mnist/).
+[MNIST](https://www.tensorflow.org/datasets/catalog/mnist) by Yann LeCun, Corinna Cortes and Christopher J. C. Burges. The GIFs and the four MNIST examples in the guides enlarge and invert the digits. The GIFs also animate estimated pen paths. These adaptations are shared under [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/). See the [dataset terms](https://keras.io/api/datasets/mnist/).

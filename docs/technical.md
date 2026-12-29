@@ -1,6 +1,6 @@
 # How γM and ΔM fit in 20 and 29 bytes
 
-[README](../README.md) · [日本語](technical.ja.md)
+[README](../README.md) · [日本語](technical.ja.md) · [18-byte NumPy model](numpy18.md)
 
 What can a classifier reconstruct from a few bytes? **γM** redraws ten curves, one for each digit. **ΔM** regenerates a table of possible weights and selects eighteen rows. Both approaches spend computation at startup to keep the learned file small.
 
