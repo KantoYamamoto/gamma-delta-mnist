@@ -1,0 +1,21 @@
+tangent 0 277 426 47229
+tangent 0 408 479 47274
+tangent 0 834 536 47224
+holdout 0 277 9503
+holdout 0 408 9508
+holdout 0 834 9494
+selected 0 408 teacher (48301, 9710) student 47274 9508 bytes 153
+tangent 0.5 277 437 47242
+tangent 0.5 408 479 47131
+tangent 0.5 834 537 47238
+holdout 0.5 277 9525
+holdout 0.5 408 9498
+holdout 0.5 834 9494
+selected 0.5 277 teacher (48275, 9712) student 47242 9525 bytes 153
+tangent 2 277 438 47249
+tangent 2 408 491 47242
+tangent 2 834 511 47087
+holdout 2 277 9510
+holdout 2 408 9511
+holdout 2 834 9468
+selected 2 277 teacher (48217, 9699) student 47249 9510 bytes 153

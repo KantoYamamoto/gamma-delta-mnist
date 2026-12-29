@@ -13,7 +13,7 @@ The renderer runs the original 153 bytes in a fresh namespace on each of 180 fra
 
 ## Rebuild
 
-Follow the [data setup](../README.md#reproduce-the-result). Only the two training files are needed. Run from the repository root.
+Follow the [data setup](../README.md#reproduce-the-result). Only the two training files are needed. Run from the `mnist-153/` directory.
 
 ```sh
 python -m pip install numpy pillow

@@ -1,0 +1,28 @@
+fit control 11 0.07753564385022428
+fit scalar 11 0.07714093384483196
+fit constant 11 0.07865803191850045
+fit covariance 11 0.07655013589366033
+fit control 27 0.0756501527321824
+fit scalar 27 0.07901863267510072
+fit constant 27 0.07755841286442579
+fit covariance 27 0.080070805939858
+fit control 43 0.07568179212746748
+fit scalar 43 0.07653331991359463
+fit constant 43 0.07926658322482004
+fit covariance 43 0.07263019796746613
+control 11 (46895, 9483) (47118, 9514)
+control 27 (47031, 9474) (47212, 9482)
+control 43 (46894, 9458) (47188, 9492)
+verified candidate_control.py 27 9482 153 from numpy import*;g=gradient;p=argmin(47**c_[6:16]%[*b'[V!HAZPnxYS@c3Gt}/X1*q(/!v9Uv.a7=Y,U"vkZj;#6)+jYA@#cT=']@fft.irfftn(X*g(g(X))+475).T[:3,:3].flat)
+scalar 11 (46724, 9397) (47133, 9479)
+scalar 27 (46704, 9420) (47053, 9428)
+scalar 43 (46889, 9445) (47162, 9499)
+verified candidate_scalar.py 43 9499 153 from numpy import*;g=gradient;p=argmin(47**c_[6:16]%[*b'[V&5UaPnxY:xc3GtC3,C*d&-$0[fvXa9=Yia1]pZLP#!9vBY<@GuT=']@fft.irfftn(X*g(g(X))+475).T[:3,:3].flat)
+constant 11 (46619, 9420) (47092, 9487)
+constant 27 (46813, 9435) (47110, 9487)
+constant 43 (46678, 9421) (47068, 9491)
+verified candidate_constant.py 27 9487 153 from numpy import*;g=gradient;p=argmin(47**c_[6:16]%[*b'[.VlAUPnxC7xcY:t,8,*%d&-@+[3vX<c=Y_a1]pyjk 6%vjY<@GuT=']@fft.irfftn(X*g(g(X))+475).T[:3,:3].flat)
+covariance 11 (46788, 9446) (47138, 9491)
+covariance 27 (46784, 9477) (47029, 9486)
+covariance 43 (46927, 9468) (47329, 9531)
+verified candidate_covariance.py 43 9531 153 from numpy import*;g=gradient;p=argmin(47**c_[6:16]%[*b'[&V5UZPnxW=hc)Gt}.,C*i&=$vefWza9=Y_a1]pzLP(X[0BY"CGuT9']@fft.irfftn(X*g(g(X))+475).T[:3,:3].flat)

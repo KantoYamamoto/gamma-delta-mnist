@@ -1,0 +1,23 @@
+Training holdout
+consensus.py 153 bytes 9518 / 10000 95.18%
+candidate_covariance.py 153 bytes 9531 / 10000 95.31%
+candidate_control.py 153 bytes 9482 / 10000 94.82%
+candidate_constant.py 153 bytes 9487 / 10000 94.87%
+candidate_scalar.py 153 bytes 9499 / 10000 94.99%
+trial_feedback.py 153 bytes 9477 / 10000 94.77%
+trial_ordered.py 153 bytes 9472 / 10000 94.72%
+trial_fixed.py 153 bytes 9472 / 10000 94.72%
+trial_reference.py 153 bytes 9525 / 10000 95.25%
+trial_nearest.py 153 bytes 9433 / 10000 94.33%
+trial_tangent0.py 153 bytes 9508 / 10000 95.08%
+trial_tangent0_5.py 153 bytes 9525 / 10000 95.25%
+trial_tangent2.py 153 bytes 9510 / 10000 95.10%
+trial_diversity.py 153 bytes 9513 / 10000 95.13%
+slant_raw.py 153 bytes 9505 / 10000 95.05%
+slant_paired.py 153 bytes 9496 / 10000 94.96%
+slant_distilled.py 153 bytes 9520 / 10000 95.20%
+optical.py 153 bytes 9456 / 10000 94.56%
+Both correct 9402
+Only covariance correct 129
+Only Consensus correct 116
+Both wrong 353

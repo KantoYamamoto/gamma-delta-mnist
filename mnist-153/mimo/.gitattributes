@@ -1,0 +1,4 @@
+candidate_*.py -text
+trial_*.py -text
+slant_*.py -text
+optical.py -text

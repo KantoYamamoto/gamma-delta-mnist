@@ -34,6 +34,20 @@
       "correct": 9521,
       "total": 10000,
       "predictions_sha256": "1bfe449527a1edf9a18814ae931a1bb0f0f02831d18f93b850cc149f0a0812a0"
+    },
+    "consensus": {
+      "bytes": 153,
+      "source_sha256": "ea380c7ddc47e6c3f03278942f3689ca8358efd73c25f44197b60b9a803ac1a0",
+      "correct": 9504,
+      "total": 10000,
+      "predictions_sha256": "5e8a048ed5ad68254b53d304f38234554d2f71ef91e27ecb0d578ac3c7e9b272"
+    },
+    "pda": {
+      "bytes": 153,
+      "source_sha256": "a83fd79cab0e9f41c930b0305e0d8c64f06c1ade4f023bb6a621e0fbb7e40921",
+      "correct": 9510,
+      "total": 10000,
+      "predictions_sha256": "2d658d325ad4fc6788938c051631afb127f94237d46c193ca7ad450fafbf86b0"
     }
   },
   "qmnist-test": {
@@ -71,6 +85,20 @@
       "correct": 47227,
       "total": 50000,
       "predictions_sha256": "d9d4ff6bf4c164ff6834a4195660a4b459a0905162f4c23b8291571eeb1a0888"
+    },
+    "consensus": {
+      "bytes": 153,
+      "source_sha256": "ea380c7ddc47e6c3f03278942f3689ca8358efd73c25f44197b60b9a803ac1a0",
+      "correct": 47271,
+      "total": 50000,
+      "predictions_sha256": "1c7e23979576538dee5be4faea45f040fb93cdc52a43a3267ee441516ab752cb"
+    },
+    "pda": {
+      "bytes": 153,
+      "source_sha256": "a83fd79cab0e9f41c930b0305e0d8c64f06c1ade4f023bb6a621e0fbb7e40921",
+      "correct": 47302,
+      "total": 50000,
+      "predictions_sha256": "3b691304f8bec1de6d2f64d823a7ca8e7261ebd56965899ee54a7eb1f01cdec3"
     }
   },
   "train": {

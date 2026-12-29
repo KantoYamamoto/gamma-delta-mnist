@@ -1,0 +1,6 @@
+Python 3.11.18 NumPy 2.4.6
+Training holdout candidate_covariance.py 153 bytes 9531 / 10000 95.31%
+Official test candidate_covariance.py 153 bytes 9510 / 10000 95.10%
+Python 3.12.16 NumPy 2.0.2
+Training holdout candidate_covariance.py 153 bytes 9531 / 10000 95.31%
+Official test candidate_covariance.py 153 bytes 9510 / 10000 95.10%

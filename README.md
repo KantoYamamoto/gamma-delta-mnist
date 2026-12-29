@@ -1,25 +1,69 @@
-# MNIST byte golf
+# MNIST Lab
 
-The smallest **complete classifier** here is [147 bytes](standalone/mnist147.py). It gets **95.08%** on MNIST with Python and NumPy.
+Handwritten digit recognition in a few lines of Python. The experiments here ask how much of a classifier can fit in a **single printable program**, and what changes when only a **learned file** has to fit.
 
-The smallest **learned file** is [18 bytes](numpy18/18B.bin). Its classifier gets **95.48%** and requires [17,517 bytes of custom Python](numpy18/model.py) in addition to NumPy. The 18 bytes alone cannot classify an image.
+[Complete programs](#complete-python-programs) · [Run the comparison](#run-the-comparison) · [18–29 byte models](#learned-model-files) · [日本語ガイド](docs/index.ja.md)
 
-[Complete programs](#complete-python-programs) · [File sizes and scores](#learned-model-files) · [Why the distinction matters](#why-i-find-the-154-byte-program-more-elegant) · [Try the 18-byte model](#try-the-18-byte-model)
+<p align="center">
+  <a href="mnist-153/README.md"><img src="mnist-153/assets/consensus.gif" width="760" alt="Consensus classifies ten digits as they are drawn. Each frame shows the image, the 54 measurements, all ten scores and the full 153-byte source."></a>
+</p>
+
+The animation runs the [Consensus program](mnist-153/consensus.py) on the visible ink at each step. Watch the thick **1** become an **8**. The ten examples are from training data held out for validation. [How the demo works](mnist-153/demo/README.md)
 
 ## Complete Python programs
 
-| Python source | MNIST test · 10,000 | Additional QMNIST · 50,000 |
-| --- | ---: | ---: |
-| [147 bytes](standalone/mnist147.py) | 9,508 · **95.08%** | 47,147 · 94.294% |
-| [149 bytes](standalone/mnist149.py) | 9,521 · **95.21%** | 47,227 · 94.454% |
+Each file takes one 28 × 28 `uint8` array in `X` and leaves one predicted digit in `p`. The byte count includes the NumPy import, image processing, all 54 learned characters and the final decision. The files contain printable ASCII and end without a newline.
 
-These are the two files to compare with [Miles Cranmer's 154-byte program](https://x.com/MilesCranmer/status/2137236204248764563). Each takes a single 28 × 28 image in `X` and leaves the digit in `p`. Every byte counts, including the NumPy import, feature extraction, 54 weight bytes and final decision. Both use only printable ASCII.
+| Program | Size | How the weights were obtained | MNIST test · 10,000 | Additional QMNIST · 50,000 |
+| --- | ---: | --- | ---: | ---: |
+| [Integer powers](standalone/mnist147.py) | **147 B** | Updated public weights | 9,508 · 95.08% | 47,147 · 94.294% |
+| [Add the input image](standalone/mnist149.py) | 149 B | Updated public weights | **9,521 · 95.21%** | 47,227 · 94.454% |
+| [Consensus](mnist-153/consensus.py) | 153 B | Six fits from scratch, compressed to one | 9,504 · 95.04% | 47,271 · 94.542% |
+| [MIMO detection](mnist-153/mimo/candidate_covariance.py) | 153 B | Probabilistic data association from scratch | 9,510 · 95.10% | **47,302 · 94.604%** |
 
-Each differs by **one weight byte** from its [published counterpart in ajanraj/mnist](https://github.com/ajanraj/mnist/tree/4ff0f25e05d4c2d169a9d69134235d017bfe0a93/src/mnist/programs). Our search used the MNIST training split only. We could not independently verify how the original weights were fitted.
+**Where to start**
 
-[Rules, sources and reproduction](standalone/README.md) · [ルールの確認と追試（日本語）](standalone/README.ja.md)
+- [147 and 149 bytes](standalone/README.md) show how integer powers turn one character into ten weights. Both differ by one weight byte from their [public counterparts](https://github.com/ajanraj/mnist/tree/4ff0f25e05d4c2d169a9d69134235d017bfe0a93/src/mnist/programs). We replayed the final search on MNIST training data. The full history of the inherited weights is unknown.
+- [Consensus](mnist-153/README.md) includes eight trained programs, a [derivation](mnist-153/TECHNICAL.md) and [preprocessing experiments](mnist-153/PREPROCESSING.md). Start here to train a model without existing weights.
+- [MIMO detection](mnist-153/mimo/README.md) treats the choice of each character as a signal affected by the others. Only 17 characters differ from Consensus. The technique won six of twelve paired training trials. The [replication results](mnist-153/mimo/results/replicate.txt) show how small the average difference was.
+
+These experiments follow the byte budget of [Miles Cranmer's 154-byte program](https://x.com/MilesCranmer/status/2137236204248764563). The scores were measured locally. QMNIST excludes the first 10,000 reconstructed MNIST examples.
+
+## Run the comparison
+
+Use Python and NumPy with 64-bit default integers. The offline check verifies the source hashes, byte counts, printable characters and imports. It also runs every program on a synthetic **1**.
+
+```sh
+git clone https://github.com/KantoYamamoto/mnist-lab.git
+cd mnist-lab
+python3.11 -m venv .venv
+.venv/bin/python -m pip install numpy
+.venv/bin/python -m standalone.verify --all --offline
+```
+
+To repeat the table, run either command from the same directory. The [verifier](standalone/verify.py) checks downloaded files, supplies only `X` for each image and compares the entire sequence of predictions against [saved hashes](results.json).
+
+```sh
+.venv/bin/python -m standalone.verify --all          # MNIST
+.venv/bin/python -m standalone.verify --all --extra  # MNIST and QMNIST
+```
+
+For your own image, use bright ink on a black background. This example runs the exact 149-byte file.
+
+```python
+import numpy as np
+
+image = np.zeros((28, 28), dtype=np.uint8)
+image[4:24, 12:15] = 255
+scope = {"X": image}
+with open("standalone/mnist149.py", "rb") as f:
+    exec(f.read(), scope)
+print(int(scope["p"]))  # 1
+```
 
 ## Learned model files
+
+The smallest learned file stores 18 bytes. Its [custom inference program](numpy18/model.py) adds 17,517 bytes. These experiments measure how little data someone needs to send when the recipient already has the matching code.
 
 | Model | Learned file | Inference source | File + source | MNIST · 10,000 | Extra QMNIST · 50,000 |
 | --- | ---: | ---: | ---: | ---: | ---: |
@@ -35,7 +79,7 @@ All three files contain nonprintable bytes and require a matching inference prog
 <summary>Check the byte counts from the repository root</summary>
 
 ```sh
-wc -c standalone/mnist147.py standalone/mnist149.py
+wc -c standalone/mnist147.py standalone/mnist149.py mnist-153/consensus.py mnist-153/mimo/candidate_covariance.py
 wc -c numpy18/18B.bin numpy18/model.py
 wc -c sketch/model.bin sketch/model.py sketch/raster.c
 wc -c paired/model.bin paired/model.py paired/shapes.c
@@ -86,8 +130,8 @@ Watch the first **2**. Halfway through the stroke, the model reads a **7**. As t
 From a fresh checkout, run this offline example after installing NumPy. No compiler, SciPy or MNIST download is needed for the example.
 
 ```sh
-git clone https://github.com/KantoYamamoto/gamma-delta-mnist.git
-cd gamma-delta-mnist
+git clone https://github.com/KantoYamamoto/mnist-lab.git
+cd mnist-lab
 python3.11 -m venv .venv
 .venv/bin/python -m pip install -r numpy18/requirements.txt
 .venv/bin/python -m numpy18.example

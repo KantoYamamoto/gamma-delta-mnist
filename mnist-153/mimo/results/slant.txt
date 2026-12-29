@@ -1,0 +1,31 @@
+Fit raw 50 48285 47285 403
+Fit paired 50 48251 46974 400
+Fit distilled 50 48215 47100 404
+Fit raw 44 48287 47242 432
+Fit paired 44 48256 46988 415
+Fit distilled 44 48218 47022 415
+Fit raw 59 48301 47212 508
+Fit paired 59 48272 47285 487
+Fit distilled 59 48224 47086 476
+Fit raw 56 48290 47223 439
+Fit paired 56 48257 47153 439
+Fit distilled 56 48219 47226 422
+Selected raw 50 47285 slant_raw.py 153
+Selected paired 59 47285 slant_paired.py 153
+Selected distilled 56 47226 slant_distilled.py 153
+Mode seed train_hits unrestricted_validation compressed_validation
+raw 50 47285 9708 9505
+Direct execution raw 9505
+paired 50 46974 9708 9450
+distilled 50 47100 9706 9476
+raw 44 47242 9708 9512
+paired 44 46988 9706 9477
+distilled 44 47022 9705 9446
+raw 59 47212 9710 9528
+paired 59 47285 9707 9496
+Direct execution paired 9496
+distilled 59 47086 9709 9490
+raw 56 47223 9707 9502
+paired 56 47153 9706 9486
+distilled 56 47226 9705 9520
+Direct execution distilled 9520

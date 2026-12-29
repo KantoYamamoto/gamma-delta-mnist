@@ -1,5 +1,7 @@
 # MNIST in 153 bytes
 
+[MNIST Lab](../README.md) · [MIMO experiments](mimo/README.md) · [MIMOの技術解説](mimo/NOTES.ja.md)
+
 [**Consensus**](consensus.py) recognizes handwritten digits with **95.04% accuracy** on the official MNIST test set (9,504 of 10,000). The entire classifier fits in one line of Python. Its 153 printable ASCII bytes include the NumPy import, image processing, learned weights and final decision.
 
 [Source](consensus.py) · [How it works](TECHNICAL.md) · [日本語の技術解説](NOTES.ja.md) · [Reproduce the result](#reproduce-the-result)
@@ -24,9 +26,10 @@ The file ends immediately after the last parenthesis. Preserve the space in the 
 
 ## Reproduce the result
 
-Clone this repository and use Python 3 with NumPy. The following shell commands fetch the four standard MNIST files from the [CVDF mirror](https://github.com/cvdfoundation/mnist) and keep the IDX headers. Run them from the repository root.
+Clone this repository and use Python 3 with NumPy. The following shell commands fetch the four standard MNIST files from the [CVDF mirror](https://github.com/cvdfoundation/mnist) and keep the IDX headers. Start in the repository root. The first command enters the folder shared by these experiments.
 
 ```sh
+cd mnist-153
 python -m pip install numpy
 mkdir -p data
 for name in train-images-idx3-ubyte train-labels-idx1-ubyte t10k-images-idx3-ubyte t10k-labels-idx1-ubyte

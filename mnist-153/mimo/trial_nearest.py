@@ -1,0 +1,1 @@
+from numpy import*;g=gradient;p=argmin(47**c_[6:16]%[*b'[V0jUaW:_YS~cSGtf3%%3_--@+[YvXa9=Y_U1vpy&=D!+vBY<@5cT=']@fft.irfftn(X*g(g(X))+475).T[:3,:3].flat)
