@@ -1,0 +1,9 @@
+*.gif binary
+consensus.py -text
+trio.py -text
+ground.py -text
+offset.py -text
+tandem.py -text
+phase.py -text
+power.py -text
+residue.py -text
