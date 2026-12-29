@@ -1,0 +1,34 @@
+{
+  "t10k": {
+    "sketch": {
+      "bytes": 20,
+      "hex": "4b296c2cefe7bf84e06a57a4c0888b7c8cf87dd7",
+      "correct": 9561,
+      "total": 10000,
+      "predictions_sha256": "c4c7bd74ca3e8731ceff9b49b787a7c6d7be73f31a7a334d71441fa9b5ea902b"
+    },
+    "paired": {
+      "bytes": 29,
+      "hex": "20bdbc251a1abb277dedaad1d1a25d64a30612a7a8be4bf8c9aac128c3",
+      "correct": 9679,
+      "total": 10000,
+      "predictions_sha256": "038d9195a9c70f43acecce59b3f752451f604bae46ddb29a116c09e9ada00529"
+    }
+  },
+  "qmnist-test": {
+    "sketch": {
+      "bytes": 20,
+      "hex": "4b296c2cefe7bf84e06a57a4c0888b7c8cf87dd7",
+      "correct": 47639,
+      "total": 50000,
+      "predictions_sha256": "a32b725d06805f7cedb54f7ff0b47ee44ddb4e6189d572d9386a3c61c05c5e3e"
+    },
+    "paired": {
+      "bytes": 29,
+      "hex": "20bdbc251a1abb277dedaad1d1a25d64a30612a7a8be4bf8c9aac128c3",
+      "correct": 48261,
+      "total": 50000,
+      "predictions_sha256": "c256e613950f162ba617b60a4072ae8eee468c7838c9d665448950dc0f950ef8"
+    }
+  }
+}
