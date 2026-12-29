@@ -1,6 +1,10 @@
 # MNIST byte golf
 
-This repository measures two sizes for handwritten digit classifiers. The [complete programs](standalone/) count every byte of Python needed to predict a digit. The [binary models](#learned-model-files) count the learned data used by a separate inference program.
+The smallest **complete classifier** here is [147 bytes](standalone/mnist147.py). It gets **95.08%** on MNIST with Python and NumPy.
+
+The smallest **learned file** is [18 bytes](numpy18/18B.bin). Its classifier gets **95.48%** and requires [17,517 bytes of custom Python](numpy18/model.py) in addition to NumPy. The 18 bytes alone cannot classify an image.
+
+[Complete programs](#complete-python-programs) · [File sizes and scores](#learned-model-files) · [Why the distinction matters](#why-i-find-the-154-byte-program-more-elegant) · [Try the 18-byte model](#try-the-18-byte-model)
 
 ## Complete Python programs
 
@@ -9,29 +13,73 @@ This repository measures two sizes for handwritten digit classifiers. The [compl
 | [147 bytes](standalone/mnist147.py) | 9,508 · **95.08%** | 47,147 · 94.294% |
 | [149 bytes](standalone/mnist149.py) | 9,521 · **95.21%** | 47,227 · 94.454% |
 
-Both programs include the NumPy import, all 54 weight bytes and the complete prediction logic. Each changes one weight byte relative to its [published counterpart](https://github.com/ajanraj/mnist/tree/4ff0f25e05d4c2d169a9d69134235d017bfe0a93/src/mnist/programs). The final search used MNIST training images only. The prior training history of the shared weights remains unverified.
+These are the two files to compare with [Miles Cranmer's 154-byte program](https://x.com/MilesCranmer/status/2137236204248764563). Each takes a single 28 × 28 image in `X` and leaves the digit in `p`. Every byte counts, including the NumPy import, feature extraction, 54 weight bytes and final decision. Both use only printable ASCII.
+
+Each differs by **one weight byte** from its [published counterpart in ajanraj/mnist](https://github.com/ajanraj/mnist/tree/4ff0f25e05d4c2d169a9d69134235d017bfe0a93/src/mnist/programs). Our search used the MNIST training split only. We could not independently verify how the original weights were fitted.
 
 [Rules, sources and reproduction](standalone/README.md) · [ルールの確認と追試（日本語）](standalone/README.ja.md)
 
 ## Learned model files
 
-The **18-byte model** reads **9,548 of 10,000** handwritten digits correctly using Python and NumPy. It decodes ten curve IDs, draws a reference for each digit and compares the input with those references in two ways.
+| Model | Learned file | Inference source | File + source | MNIST · 10,000 | Extra QMNIST · 50,000 |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| [NumPy curves](docs/numpy18.md) | [18 B](numpy18/18B.bin) | [17,517 B](numpy18/model.py) | **17,535 B** | 95.48% | 94.968% |
+| [γM · Gamma M](docs/technical.md) | [20 B](sketch/model.bin) | [9,746 B](sketch/model.py) | **9,766 B** | 95.61% | 95.278% |
+| [ΔM · Delta M](docs/technical.md) | [29 B](paired/model.bin) | [7,783 B](paired/model.py) | **7,812 B** | 96.79% | 96.522% |
 
-[Try the 18-byte model](#try-the-18-byte-model) · [Technical guide](docs/numpy18.md) · [技術解説（日本語）](docs/numpy18.ja.md) · [Rebuild the demos](demo/README.md)
+The smallest file has the **largest** combined size. We counted the source as published, including comments and helpers. For γM and ΔM this includes `model.py` plus [raster.c](sketch/raster.c) or [shapes.c](paired/shapes.c), respectively. These totals exclude libraries, build tools, training, evaluation and working memory.
+
+All three files contain nonprintable bytes and require a matching inference program. The 18-byte version uses Python and NumPy alone. The other two also use SciPy and compiled C. **None of these three models qualifies under [Cranmer's rules](https://x.com/MilesCranmer/status/2137489204334506114) as published.**
+
+<details>
+<summary>Check the byte counts from the repository root</summary>
+
+```sh
+wc -c standalone/mnist147.py standalone/mnist149.py
+wc -c numpy18/18B.bin numpy18/model.py
+wc -c sketch/model.bin sketch/model.py sketch/raster.c
+wc -c paired/model.bin paired/model.py paired/shapes.c
+```
+
+The first command shows each complete program on its own line. Each remaining command gives the combined size on its last line.
+
+</details>
+
+### Why I find the 154-byte program more elegant
+
+Cranmer fits the whole idea in the space he counts. Gradients and an inverse Fourier transform give him 57 image features. Raising 57 stored bytes to ten different powers produces the weights for all ten digits. With Python, NumPy and an image, you can run the posted formula and see how every number contributes.
+
+Our 18-byte count gives us a lot of knowledge about handwriting for free. The Python code decides how a pen moves, how to correct slant and which gaps and loops to measure. At startup it draws **20,480 synthetic images** (2,048 paths six times each and 4,096 paths twice each) to work out which features stay stable as the handwriting varies.
+
+Consider the **one bit** that controls scoring. It selects between two settings [defined in Python](numpy18/model.py#L11-L32). One uses 192 axes and gives the second score a 25% weight. The other uses 32 axes and gives it 40%. We count the bit and leave both definitions out of the budget.
+
+File size tells you how much data to send someone who already has the exact inference code. Using it to measure the whole algorithm leaves an obvious loophole. We could move the 18 bytes into a Python literal, report a **0-byte external file** and leave every prediction unchanged.
+
+### How ten digits fit in 18 bytes
+
+The file stores one curve ID per digit. Ten unrestricted 20-bit IDs would cost 25 bytes. We save seven bytes by restricting which curves can be chosen together. Two IDs fit in one byte each. After a shared permutation, the other eight all start with the same seven bits, so we store that prefix once.
+
+```text
+f10a8093e459fd1c3f8f8ed8ef040df2e531
+```
+
+| What the file stores | Bits |
+| --- | ---: |
+| Shared prefix and multiplier for eight curve IDs | 20 |
+| Which pair uses short IDs, plus the scoring choice | 3 + 1 |
+| Direct IDs for digits 0 and 1 | 2 × 8 |
+| Offsets for digits 2 through 9 after the shared transformation | 8 × 13 |
+| **Total** | **144** |
+
+The classifier draws six variations of each curve and averages their features. It compares the input with the ten references, giving 75% of the score to shape similarity and 25% to features that resist changes in handwriting. This gives **9,548 correct predictions out of 10,000** on the MNIST test set.
+
+[See the ten curves and decode the bits](docs/numpy18.md) · [技術解説（日本語）](docs/numpy18.ja.md) · [Rebuild the demos](demo/README.md)
 
 <p align="center">
   <a href="assets/numpy18.gif"><img src="assets/numpy18.gif" width="480" alt="The 18-byte model classifies MNIST digits as they are drawn. A 5 by 5 grid shows which regions support the current prediction."></a>
 </p>
 
 Watch the first **2**. Halfway through the stroke, the model reads a **7**. As the pen draws the base, it switches to **2**. Each prediction uses only the visible ink. The animation estimates stroke order from the finished images.
-
-| Model | Learned file | MNIST test · 10,000 | Additional QMNIST · 50,000 |
-| --- | ---: | ---: | ---: |
-| [NumPy curve model](docs/numpy18.md) | [18 bytes](numpy18/18B.bin) | 9,548 · **95.48%** | 47,484 · 94.968% |
-| γM · Gamma M | [20 bytes](sketch/model.bin) | 9,561 · **95.61%** | 47,639 · 95.278% |
-| ΔM · Delta M | [29 bytes](paired/model.bin) | 9,679 · **96.79%** | 48,261 · 96.522% |
-
-**What counts toward the size?** The table counts every byte of each learned binary file, including the parameters for unpacking it. The inference code, libraries, generated tables and working memory are separate. For example, the [18-byte model's Python source](numpy18/model.py) takes 17,517 bytes.
 
 ## Try the 18-byte model
 
@@ -71,7 +119,7 @@ Run one command from the repository root. The verifier downloads the required da
 | `.venv/bin/python -m numpy18.verify --extra` | The same checks plus 50,000 additional QMNIST test images |
 | `.venv/bin/python -m numpy18.verify --all` | Both tests plus 60,000 training images for a compatibility check |
 
-The NumPy implementation preserves all 120,000 predictions of the original 18-byte implementation. The [English](docs/numpy18.md) and [Japanese](docs/numpy18.ja.md) guides show the bit layout, the decoded curves and two examples of how the scores interact. This release includes inference and verification for the 18-byte file. The training scripts below cover γM and ΔM.
+The NumPy implementation preserves all 120,000 predictions of the original 18-byte implementation. This repository includes the published file and its verifier. It omits the original search that selected the ten curves. The training scripts below cover γM and ΔM.
 
 ## γM and ΔM
 
@@ -80,11 +128,11 @@ The NumPy implementation preserves all 120,000 predictions of the original 18-by
   <a href="assets/delta-m.gif"><img src="assets/delta-m.gif" width="400" alt="ΔM classifies the same digits, showing its 18 features and the relative score for each digit."></a>
 </p>
 
-**γM stores a drawing recipe for each digit.** The classifier turns ten IDs into curves γ(t), draws six variants of each and averages their features. The trainer chooses the curves and their shared encoding together, saving five bytes over ten independent 20-bit IDs.
+**γM packs ten curve IDs into 20 bytes.** The trainer picks curves that share a six-bit prefix after a permutation. A 20-bit header describes the permutation and prefix, leaving 14 bits per digit. The classifier draws six variants of each curve γ(t) and averages their features. Compared with γM, the 18-byte version saves two bytes in the file and adds a second way to compare handwriting.
 
 ![Ten synthetic curves reconstructed from the 20-byte file. Each digit label sits above its curve and the decoded ID below.](assets/guides.png)
 
-**ΔM uses changes in handwriting to choose features.** The classifier draws each of 4,096 synthetic curves twice. Differences within each pair help it find 18 features that vary between shapes but stay stable across changes in penmanship. The learned file holds one seed and 18 indices that recover 180 weights.
+**ΔM recovers 180 weights from 29 bytes.** The first byte seeds a generator that produces 16,384 rows of ten weights each. The other 28 bytes select 18 rows, one per feature. The code supplies the generator and derives those features by drawing 4,096 synthetic curves twice and looking for differences that survive a change of handwriting.
 
 The [English](docs/technical.md) and [Japanese](docs/technical.ja.md) guides decode the 20- and 29-byte files and show examples where the two classifiers disagree.
 
