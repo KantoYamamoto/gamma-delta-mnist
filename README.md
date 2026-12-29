@@ -1,4 +1,19 @@
-# MNIST in 18, 20 and 29 bytes
+# MNIST byte golf
+
+This repository measures two sizes for handwritten digit classifiers. The [complete programs](standalone/) count every byte of Python needed to predict a digit. The [binary models](#learned-model-files) count the learned data used by a separate inference program.
+
+## Complete Python programs
+
+| Python source | MNIST test · 10,000 | Additional QMNIST · 50,000 |
+| --- | ---: | ---: |
+| [147 bytes](standalone/mnist147.py) | 9,508 · **95.08%** | 47,147 · 94.294% |
+| [149 bytes](standalone/mnist149.py) | 9,521 · **95.21%** | 47,227 · 94.454% |
+
+Both programs include the NumPy import, all 54 weight bytes and the complete prediction logic. Each changes one weight byte relative to its [published counterpart](https://github.com/ajanraj/mnist/tree/4ff0f25e05d4c2d169a9d69134235d017bfe0a93/src/mnist/programs). The final search used MNIST training images only. The prior training history of the shared weights remains unverified.
+
+[Rules, sources and reproduction](standalone/README.md) · [ルールの確認と追試（日本語）](standalone/README.ja.md)
+
+## Learned model files
 
 The **18-byte model** reads **9,548 of 10,000** handwritten digits correctly using Python and NumPy. It decodes ten curve IDs, draws a reference for each digit and compares the input with those references in two ways.
 
