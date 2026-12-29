@@ -68,7 +68,7 @@ The port solves the natural spline equations directly, replaces the C rasterizer
 
 The original search used the first 50,000 training images for fitting and the remaining 10,000 for validation. Earlier experiments had already reported scores on the public benchmarks. The port uses the original 18 bytes unchanged. This repository includes the decoder and verifier for that file. The exploratory curve search for this variant is not included.
 
-[Run the checks](../README.md#verify-the-predictions) on CPython 3.11 and NumPy 2.4.6. We checked all 120,000 predictions on Apple Silicon. Floating-point intermediates can differ across platforms. The [recorded hashes](../results.json) cover one byte per prediction in dataset order. The additional QMNIST evaluation skips the first 10,000 reconstructed MNIST images.
+[Run the checks](README.md#verify-the-predictions) on CPython 3.11 and NumPy 2.4.6. We checked all 120,000 predictions on Apple Silicon. Floating-point intermediates can differ across platforms. The [recorded hashes](../results.json) cover one byte per prediction in dataset order. The additional QMNIST evaluation skips the first 10,000 reconstructed MNIST images.
 
 [Rebuild the figures](../demo/README.md) · [MNIST image credits](../README.md#credits)
 

@@ -1,8 +1,8 @@
 # Complete Python programs
 
-[MNIST Lab](../README.md) · [日本語の実験一覧](../docs/index.ja.md)
+[MNIST Lab](../README.md) · [日本語](../docs/index.ja.md) · [Compare six programs](../README.md#complete-python-programs) · [Prediction hashes](../results.json)
 
-Every byte counts, from the NumPy import to the final prediction. Each file takes a 28 × 28 `uint8` image in `X` with bright ink on black and leaves the digit in `p`. The weights are part of the source.
+Each file contains a complete classifier in printable ASCII. Supply one 28 × 28 `uint8` image in `X` with bright ink on black. The program assigns its prediction to `p`.
 
 ## Where to start
 
@@ -14,18 +14,17 @@ Every byte counts, from the NumPy import to the final prediction. Each file take
 | Compare rounding and trainable vector quantization at 140 and 153 bytes | [TVQ and paired controls](mnist-153/tvq/README.md) |
 | See what happens when the budget drops to 140–152 bytes | [Shorter programs trained from scratch](mnist-153/compact/README.md) |
 
-The [140-byte program](mnist-153/compact/tabu140.py) scored **92.57%** on the official MNIST test. The [partial refit](mnist-153/mimo/trial_refocus.py) scored **95.35%** at 153 bytes. We froze both sources [before testing](https://github.com/KantoYamamoto/mnist-lab/commit/b9d27e1fe1f692c7106b2d1723a607d4e664ae53). See the [comparison table](../README.md#complete-python-programs) and [prediction hashes](../results.json). The other programs in `compact/` have training holdout results only.
+We [froze the 140 B Fourier program and the 153 B partial refit](https://github.com/KantoYamamoto/mnist-lab/commit/b9d27e1fe1f692c7106b2d1723a607d4e664ae53) before testing. The other `compact/` programs and all TVQ results use a training holdout only.
 
 ## Check six programs
 
-Run from the repository root with Python and NumPy using 64-bit integers. The first command checks the source files and classifies a synthetic **1** offline.
+Run from the repository root with Python and NumPy using 64-bit integers. [Setup and offline check](../README.md#setup)
 
 ```sh
-python -m total_size.standalone.verify --all --offline
-python -m total_size.standalone.verify --all
-python -m total_size.standalone.verify --all --extra
+.venv/bin/python -m total_size.standalone.verify --all
+.venv/bin/python -m total_size.standalone.verify --all --extra
 ```
 
-The second command scores all six programs on MNIST. The third also checks 50,000 additional QMNIST images. The [data loader](../mnist_data.py) verifies and caches the compressed files in `.work/mnist/`.
+The first command checks the source files and all 10,000 MNIST predictions. The second adds 50,000 QMNIST images. The [data loader](../mnist_data.py) verifies and caches the compressed files in `.work/mnist/`.
 
 Training and validation scripts for [Consensus and its variants](mnist-153/README.md#reproduce-the-result) run inside `total_size/mnist-153/` and use uncompressed files in its `data/` directory.
