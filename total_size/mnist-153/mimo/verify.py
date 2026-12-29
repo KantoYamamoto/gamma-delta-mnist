@@ -8,6 +8,7 @@ FROZEN = "candidate_covariance.py"
 EXPECTED = {
     "consensus.py": 9518,
     FROZEN: 9531,
+    "trial_refocus.py": 9533,
     "candidate_control.py": 9482,
     "candidate_constant.py": 9487,
     "candidate_scalar.py": 9499,

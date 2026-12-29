@@ -1,6 +1,7 @@
 Training holdout
 consensus.py 153 bytes 9518 / 10000 95.18%
 candidate_covariance.py 153 bytes 9531 / 10000 95.31%
+trial_refocus.py 153 bytes 9533 / 10000 95.33%
 candidate_control.py 153 bytes 9482 / 10000 94.82%
 candidate_constant.py 153 bytes 9487 / 10000 94.87%
 candidate_scalar.py 153 bytes 9499 / 10000 94.99%

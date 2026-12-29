@@ -12,6 +12,7 @@ from verify import DATA, verify
 # Each entry is the complete byte count and the expected validation hits.
 EXPECTED = {
     "fourier140": (140, 9318),
+    "tabu140": (140, 9329),
     "fourier145": (145, 9281),
     "short146": (146, 9449),
     "pda147": (147, 9440),
