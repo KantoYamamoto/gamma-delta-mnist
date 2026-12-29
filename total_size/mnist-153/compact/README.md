@@ -2,7 +2,7 @@
 
 [MNIST Lab](../../../README.md) · [Complete programs](../../README.md) · [日本語](NOTES.ja.md) · [153-byte MIMO reference](../mimo/README.md) · [Validation code](verify.py)
 
-We tried to fit the 54 characters of a shorter digit classifier from scratch. The [published 147- and 149-byte programs](../../standalone/README.md) start with public weights. Here, every run starts with the first 50,000 MNIST **training** images and labels. No earlier program supplies its characters.
+Our [140-byte program](fourier140.py) classifies **9,318 of 10,000** digits on the training holdout. It fits the 140-byte budget and needs 182 more correct digits on this split to reach 95%. The [published 147- and 149-byte programs](../../standalone/README.md) start with public weights. Here, every run starts with the first 50,000 MNIST **training** images and labels. No earlier program supplies its characters.
 
 ## Results
 
@@ -10,6 +10,7 @@ Each program takes a single raw image in `X` and leaves its decision in `p`. All
 
 | Program | Bytes | Change | Correct out of 10,000 |
 | --- | ---: | --- | ---: |
+| [Fourier, 2 × 4](fourier140.py) | 140 | 48 characters and fourth-power remainders | 9,318 |
 | [Fourier](fourier145.py) | 145 | Shorter complex transform | 9,281 |
 | [One-digit exponent](short146.py) | 146 | Start at the ninth power | 9,449 |
 | [PDA](pda147.py) | 147 | Start at the eleventh power | 9,440 |
@@ -23,6 +24,12 @@ Each program takes a single raw image in `X` and leaves its decision in `p`. All
 | [Reference PDA](../mimo/candidate_covariance.py) | 153 | Original 47-based decoder and constant 475 | 9,531 |
 
 The 152-byte model with inverted input missed the validation target by nine images. Results on this split cannot establish how many images a program would classify correctly on the official test.
+
+## Saving five bytes with 48 characters
+
+The [trainer](train_fourier140.py) keeps two horizontal frequencies and four vertical frequencies in each of six channels. The 145-byte program used a 3 × 3 block, so this saves six characters. We spend one byte on a different weight formula. For each ASCII value `c`, digit `k` gets weight `(k + 3)**4 % c`. The program takes the largest complex score, with NumPy comparing the real part first.
+
+We tried several layouts and formulas on the training split. With the final formula, random seeds 11, 27 and 43 gave 9,286, 9,318 and 9,264 correct predictions. Seed 27 had the lowest loss on the first 50,000 images. The trainer checks that the submitted code and the faster real-valued projection agree on every holdout image. Unrestricted weights on the same 48 features reach 9,638, a gap of 320 images. The 37-image gain over the 145-byte program compares two complete runs with different features, weights and searches.
 
 ## Where does accuracy go?
 
@@ -58,6 +65,7 @@ Use a working copy to repeat training because each command regenerates its own o
 
 ```sh
 export VECLIB_MAXIMUM_THREADS=1 OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1
+python -B -m compact.train_fourier140
 python -B -m compact.train_fourier145
 python -B -m compact.train_short146
 python -B -m compact.train_pda147

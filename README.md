@@ -6,7 +6,7 @@ Three research directions explore how small a handwritten digit classifier can b
 | --- | --- | --- |
 | 1 · [Minimize model size](model_size/) | The recipient already has the inference code. Count only the learned file. | [γM, 20 B](model_size/sketch/) and [ΔM, 29 B](model_size/paired/) |
 | 2 · [Maximize accuracy at 18 bytes](accuracy_18b/) | The learned file must stay at 18 bytes. Compare prediction accuracy. | [NumPy baseline](accuracy_18b/model.py) · 95.48% on MNIST |
-| 3 · [Minimize total size](total_size/) | Count the full program, including inference and weights. | [147–149 B programs](total_size/standalone/) and [145–153 B experiments](total_size/mnist-153/) |
+| 3 · [Minimize total size](total_size/) | Count the full program, including inference and weights. | [147–149 B programs](total_size/standalone/) and [140–153 B experiments](total_size/mnist-153/) |
 
 [日本語ガイド](docs/index.ja.md) · [Compare the sizes](#learned-model-files) · [Try the 18-byte model](#try-the-18-byte-model) · [Run complete programs](#run-the-comparison)
 
@@ -196,7 +196,7 @@ The [total-size experiments](total_size/) count the entire classifier. Each file
 - [Consensus](total_size/mnist-153/README.md) includes eight trained programs, a [derivation](total_size/mnist-153/TECHNICAL.md) and [preprocessing experiments](total_size/mnist-153/PREPROCESSING.md). Start here to train a model without existing weights.
 - [MIMO detection](total_size/mnist-153/mimo/README.md) treats the choice of each character as a signal affected by the others. Only 17 characters differ from Consensus. The technique won six of twelve paired training trials. The [replication results](total_size/mnist-153/mimo/results/replicate.txt) show how small the average difference was.
 
-[**Can we go shorter from scratch?**](total_size/mnist-153/compact/README.md) Ten new programs use 145 to 152 bytes. The best reached 94.91% on the training holdout. Those scores are kept separate from official test results.
+[**Can we go shorter from scratch?**](total_size/mnist-153/compact/README.md) The [140-byte classifier](total_size/mnist-153/compact/fourier140.py) reached **93.18%** on the training holdout, 37 more correct digits than the 145-byte FFT program. The strongest of the 11 shorter programs reached 94.91% at 152 bytes. Those scores are kept separate from official test results.
 
 These experiments follow the byte budget of [Miles Cranmer's 154-byte program](https://x.com/MilesCranmer/status/2137236204248764563). The scores were measured locally. QMNIST excludes the first 10,000 reconstructed MNIST examples.
 
