@@ -2,7 +2,12 @@
 
 [MNIST Lab](../README.md) · [How the model works](technical.md) · [日本語の技術解説](technical.ja.md)
 
-Both classifiers use [the same 18 bytes](18B.bin) to draw ten reference digits. The [transformed version](transformed.py) adds rotated, thinner and thicker references at startup.
+Both classifiers use [the same 18 bytes](18B.bin) to draw ten reference digits. The [original classifier](model.py) is on the left. The [transformed version](transformed.py) on the right varies the angle and stroke width.
+
+<p align="center">
+  <a href="../assets/numpy18.gif"><img src="../assets/numpy18.gif" width="48%" alt="Original 18-byte guides. The grid shows how 25 regions contribute to each prediction."></a>
+  <a href="../assets/transformed18.gif"><img src="../assets/transformed18.gif" width="48%" alt="Transformed 18-byte guides. Rotated and width-adjusted references score the same strokes."></a>
+</p>
 
 | Scoring method | MNIST test | Additional QMNIST | Inference source |
 | --- | ---: | ---: | ---: |

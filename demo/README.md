@@ -11,7 +11,9 @@ make demo
 make figures
 ```
 
-`make demo` writes `numpy18`, `gamma-m` and `delta-m` in three formats under `.work/demo/`. The HTML files play offline. Click or press Space to pause, then use the left and right arrow keys to step through the frames. The MP4 files are silent 1080 × 1080 loops. The GIFs run at the same 20 frames per second for 17.5 seconds. Fonts and compression can vary across platforms.
+`make demo` writes `numpy18`, `transformed18`, `gamma-m` and `delta-m` in three formats under `.work/demo/`. The HTML files play offline. Click or press Space to pause, then use the left and right arrow keys to step through the frames. The MP4 files are silent 1080 × 1080 loops. The GIFs run at the same 20 frames per second for 17.5 seconds. Fonts and compression can vary across platforms.
+
+After the data preparation step (`.venv/bin/python -m demo.prepare`), run `node demo/render.mjs transformed18` to render just the transformed guides. The other model keys are `numpy18`, `sketch` and `paired`.
 
 `make figures` recreates the PNG figures in the same directory. Both commands leave the checked-in [assets](../assets) untouched.
 
@@ -19,7 +21,7 @@ make figures
 
 The input shows the ink available so far. The purple dot marks the estimated pen position and stays outside the model input. The purple bar marks the winning digit. The bars rescale each frame's scores from minimum to maximum. They do not represent probabilities.
 
-- **The 18-byte model** shows the regional contributions to the combined score. Purple supports the winning digit and slate counts against it. The 25 values sum to the winning score before display scaling.
+- **Both 18-byte models** show the regional contributions to the combined score. Purple supports the winning digit and slate counts against it. The 25 values sum to the winning score before display scaling. The [transformed version](../assets/transformed18.gif) combines contributions from the original reference and the best match among all 13 views.
 - **γM** shows how each of 25 regions contributes to the winning score. Purple supports the prediction and slate counts against it.
 - **ΔM** shows 18 projected features. Purple indicates positive values and slate indicates negative values.
 

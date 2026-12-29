@@ -10,6 +10,14 @@ const base = fileURLToPath(new URL('../',import.meta.url));
 const tmp = join(base,'.work','demo');
 const template = readFileSync(join(base,'demo','demo.html'),'utf8');
 const preview = process.argv.includes('--preview');
+const models = new Map([
+  ['numpy18','numpy18'], ['transformed18','transformed18'],
+  ['sketch','gamma-m'], ['paired','delta-m']
+]);
+const requested = process.argv.slice(2).filter(arg=>arg!=='--preview');
+for(const name of requested) {
+  if(!models.has(name)) throw new Error('Unknown model: '+name);
+}
 const python = process.env.PYTHON || join(base,'.venv','bin','python');
 const ffmpeg = execFileSync(python,['-c','import imageio_ffmpeg;print(imageio_ffmpeg.get_ffmpeg_exe())'],{encoding:'utf8'}).trim();
 const browser = await chromium.launch({
@@ -18,7 +26,8 @@ const browser = await chromium.launch({
 try {
   const page = await browser.newPage({viewport:{width:1080,height:1080},offline:true});
   page.on('pageerror',e=>{throw e});
-  for(const [name,filename] of [['numpy18','numpy18'],['sketch','gamma-m'],['paired','delta-m']]) {
+  for(const [name,filename] of models) {
+    if(requested.length && !requested.includes(name)) continue;
     const json = readFileSync(join(tmp,name+'.json'),'utf8');
     const {size,order,fps,symbol} = JSON.parse(json);
     const file = join(tmp,filename);

@@ -23,7 +23,8 @@ const font = '"Helvetica Neue", Helvetica, Arial, sans-serif';
 const mono = 'Menlo, "DejaVu Sans Mono", Consolas, monospace';
 const purple = '#6531de', pale = '#c5b5ef', green = '#00765d';
 const black = '#141419', gray = '#6a6a76';
-const compact = demo.name === 'numpy18';
+const transformed = demo.name === 'transformed18';
+const compact = demo.name === 'numpy18' || transformed;
 const regions = compact || demo.name === 'sketch';
 
 function text(word, x, base, size, color, weight=700, align='center', family=font) {
@@ -59,6 +60,7 @@ function header() {
   text(lead,50,108,76,purple,700,'left');
   const label = 50 + ctx.measureText(lead).width + 27;
   text('MNIST',label,102,52,black,700,'left');
+  if (transformed) text('Transformed guides',52,151,28,gray,500,'left');
   if (!compact) {
     const dot = label + ctx.measureText('MNIST').width + 29;
     text('·',dot,101,48,gray);
@@ -147,7 +149,7 @@ function render(n) {
     text(String(j),x,784,30,j===result?purple:'#60606e');
   });
 }
-document.title = (compact ? '' : demo.symbol+' · ')+'MNIST in '+demo.size+' bytes';
+document.title = (demo.name === 'numpy18' ? '' : demo.symbol+' · ')+'MNIST in '+demo.size+' bytes';
 render(0);
 if (!location.hash.includes('render')) {
   let running = !matchMedia('(prefers-reduced-motion: reduce)').matches;

@@ -1,4 +1,4 @@
-"""Run the three verified models on the visible ink at every stage of the animation."""
+"""Run the verified models on the visible ink at every stage of the animation."""
 import base64
 import hashlib
 import json
@@ -8,6 +8,7 @@ import numpy as np
 from scipy.interpolate import PchipInterpolator
 
 from accuracy_18b import model as numpy18
+from accuracy_18b import transformed
 from mnist_data import ROOT, dataset
 from model_size.paired import model as paired
 from model_size.sketch import model as sketch
@@ -93,19 +94,35 @@ def curve_scores(model, frames):
     y = numpy18.paired_features(frames) - model._paired_center
 
     def project(features, axes, guides):
-        transformed = features @ axes
-        norm = np.maximum(np.linalg.norm(transformed, axis=1, keepdims=True), 1e-6)
-        return (transformed / norm) @ guides, norm
+        projected = features @ axes
+        norm = np.maximum(np.linalg.norm(projected, axis=1, keepdims=True), 1e-6)
+        return (projected / norm) @ guides, norm
 
-    a, norm_a = project(x, model._sketch_axes, model._sketch_guides)
-    b, norm_b = project(y, model._paired_axes, model._paired_guides)
+    if isinstance(model, transformed.TransformedClassifier):
+        sketch_guides, paired_guides = model._views
+    else:
+        sketch_guides = model._sketch_guides[None]
+        paired_guides = model._paired_guides[None]
+    a, norm_a = project(x, model._sketch_axes, sketch_guides)
+    b, norm_b = project(y, model._paired_axes, paired_guides)
     weight = model._weight
-    scores = (1 - weight) * a + weight * b
+    views = (1 - weight) * a + weight * b
+    scores = views[0] if len(views) == 1 else views[0] + views.max(0)
     winners = scores.argmax(1)
 
+    # Both descriptors use the same view, selected by their combined score.
+    # If the original wins, the transformed classifier credits it twice.
+    best = views[:, np.arange(len(frames)), winners].argmax(0)
+
+    def winning_guides(guides):
+        original = guides[0][:, winners]
+        if len(guides) == 1:
+            return original
+        return original + guides[best, :, winners].T
+
     # The two descriptors flatten their regions in different orders.
-    first = x * (model._sketch_axes @ model._sketch_guides[:, winners]).T / norm_a
-    second = y * (model._paired_axes @ model._paired_guides[:, winners]).T / norm_b
+    first = x * (model._sketch_axes @ winning_guides(sketch_guides)).T / norm_a
+    second = y * (model._paired_axes @ winning_guides(paired_guides)).T / norm_b
     shape = first.reshape(-1, 10, 25).sum(1)
     paired_grid = second[:, :150].reshape(-1, 25, 6).sum(2)
     paired_grid += second[:, 150:].reshape(-1, 25, 9).sum(2)
@@ -115,11 +132,13 @@ def curve_scores(model, frames):
 
 
 def run_model(name, model, images, labels, frames):
-    filename = '18B.bin' if name == 'numpy18' else 'model.bin'
+    curve_model = name in ('numpy18', 'transformed18')
+    filename = '18B.bin' if curve_model else 'model.bin'
     weights = Path(model.__file__).with_name(filename).read_bytes()
     results = json.loads((ROOT / 'results.json').read_text())['t10k'][name]
-    if name == 'numpy18':
-        classifier = model.Classifier(weights)
+    if curve_model:
+        cls = numpy18.Classifier if name == 'numpy18' else transformed.TransformedClassifier
+        classifier = cls(weights)
         predict = classifier.predict
     else:
         def predict(batch):
@@ -131,7 +150,7 @@ def run_model(name, model, images, labels, frames):
             correct != results['correct'] or
             hashlib.sha256(full.tobytes()).hexdigest() != results['predictions_sha256']):
         raise ValueError(f'Full test set mismatch for {name}')
-    if name == 'numpy18':
+    if curve_model:
         logits, tiles = curve_scores(classifier, frames)
     elif name == 'sketch':
         center, matrix = sketch.classifier(weights)
@@ -153,7 +172,8 @@ def run_model(name, model, images, labels, frames):
     # Scores are relative within each frame, not class probabilities.
     bars = (logits-logits.min(axis=1,keepdims=True))/np.ptp(logits,axis=1,keepdims=True)
     intensity = np.clip(tiles/np.quantile(abs(tiles),.94),-1,1)
-    symbol = {'numpy18': 'NumPy', 'sketch': 'γM', 'paired': 'ΔM'}[name]
+    symbol = {'numpy18': 'NumPy', 'transformed18': 'Transformed guides',
+              'sketch': 'γM', 'paired': 'ΔM'}[name]
     return dict(name=name, symbol=symbol,
                 size=len(weights), hex=weights.hex(), correct=correct,
                 total=len(labels), bars=bars.astype(float).round(6).tolist(),
@@ -166,7 +186,8 @@ if __name__ == '__main__':
     frames, tips, order = sequence(original)
     common = dict(fps=FPS, order=order, pen=tips,
                   pixels=[base64.b64encode(img.tobytes()).decode() for img in frames])
-    for name, model in [('numpy18', numpy18), ('sketch', sketch), ('paired', paired)]:
+    for name, model in [('numpy18', numpy18), ('transformed18', transformed),
+                        ('sketch', sketch), ('paired', paired)]:
         data = run_model(name,model,original,targets,frames)
         print(name, data['correct'], data['hex'])
         print(' '.join(''.join(map(str, data['prediction'][1+i*DRAW:1+(i+1)*DRAW])) for i in range(10)))

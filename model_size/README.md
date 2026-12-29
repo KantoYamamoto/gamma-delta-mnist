@@ -4,6 +4,11 @@
 
 If the recipient already has the inference code, [γM](sketch/) needs just ten curve IDs. [ΔM](paired/) uses a seed and eighteen indices into a table of weights.
 
+<p align="center">
+  <a href="../assets/gamma-m.gif"><img src="../assets/gamma-m.gif" width="48%" alt="Gamma M uses 20 bytes to reconstruct ten curves. The grid shows regional contributions."></a>
+  <a href="../assets/delta-m.gif"><img src="../assets/delta-m.gif" width="48%" alt="Delta M uses 29 bytes to recover weights for 18 features. Both models see the same input."></a>
+</p>
+
 ## Counting bytes
 
 The [size comparison](../README.md#learned-model-files) lists each binary file on its own and with the matching source, including comments and helpers. The totals exclude libraries, compiled binaries, training code and working memory.
@@ -14,6 +19,16 @@ The [size comparison](../README.md#learned-model-files) lists each binary file o
 | [18 B · transformed guides](../accuracy_18b/18B.bin) | Same classifier plus [guide transformations](../accuracy_18b/transformed.py) | 20,149 |
 | [20 B · γM](sketch/model.bin) | [Python](sketch/model.py) and [C rasterizer](sketch/raster.c) | 9,746 |
 | [29 B · ΔM](paired/model.bin) | [Python](paired/model.py) and [C feature extractor](paired/shapes.c) | 7,783 |
+
+<details>
+<summary>Compare the 18 B models · Original and transformed guides</summary>
+
+<p align="center">
+  <a href="../assets/numpy18.gif"><img src="../assets/numpy18.gif" width="48%" alt="Original 18-byte guides. The grid shows how 25 regions contribute to each prediction."></a>
+  <a href="../assets/transformed18.gif"><img src="../assets/transformed18.gif" width="48%" alt="Transformed 18-byte guides. Rotated and width-adjusted references score the same strokes."></a>
+</p>
+
+</details>
 
 For example, **one bit** in the 18 B file selects between [two scoring profiles defined in Python](../accuracy_18b/model.py#L11-L32). [Cranmer’s 154-byte classifier](https://x.com/MilesCranmer/status/2137236204248764563) includes the scoring rule in its byte count.
 

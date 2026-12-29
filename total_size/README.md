@@ -4,6 +4,43 @@
 
 Each file contains a complete classifier in printable ASCII. Supply one 28 × 28 `uint8` image in `X` with bright ink on black. The program assigns its prediction to `p`.
 
+The [140 B Fourier program](mnist-153/compact/tabu140.py) and the [153 B partial refit](mnist-153/mimo/trial_refocus.py) classify the same ten digits. Open a GIF to see the code at full size. [How to read the display](mnist-153/demo/README.md)
+
+<p align="center">
+  <a href="mnist-153/assets/tabu140.gif"><img src="mnist-153/assets/tabu140.gif" width="48%" alt="140 B Fourier with tabu search. Each prediction uses 48 features."></a>
+  <a href="mnist-153/assets/refocus.gif"><img src="mnist-153/assets/refocus.gif" width="48%" alt="153 B partial refit. The program uses 54 features and shows the ten scores."></a>
+</p>
+
+<details>
+<summary>147 B and 149 B · Two variants using published weights</summary>
+
+<p align="center">
+  <a href="mnist-153/assets/mnist147.gif"><img src="mnist-153/assets/mnist147.gif" width="48%" alt="147 B integer powers classifier."></a>
+  <a href="mnist-153/assets/mnist149.gif"><img src="mnist-153/assets/mnist149.gif" width="48%" alt="149 B classifier that adds the input image before the Fourier transform."></a>
+</p>
+
+</details>
+
+<details>
+<summary>153 B · Consensus and MIMO detection</summary>
+
+<p align="center">
+  <a href="mnist-153/assets/consensus.gif"><img src="mnist-153/assets/consensus.gif" width="48%" alt="153 B Consensus. The orange label marks a misclassified digit."></a>
+  <a href="mnist-153/assets/pda.gif"><img src="mnist-153/assets/pda.gif" width="48%" alt="153 B MIMO detection with covariance."></a>
+</p>
+
+</details>
+
+<details>
+<summary>140 B and 153 B · TVQ on the training holdout</summary>
+
+<p align="center">
+  <a href="mnist-153/assets/tvq140.gif"><img src="mnist-153/assets/tvq140.gif" width="48%" alt="140 B TVQ with discrete search, evaluated on the training holdout."></a>
+  <a href="mnist-153/assets/tvq153.gif"><img src="mnist-153/assets/tvq153.gif" width="48%" alt="153 B TVQ with discrete search, evaluated on the training holdout."></a>
+</p>
+
+</details>
+
 ## Where to start
 
 | If you want to… | Try |

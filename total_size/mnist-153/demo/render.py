@@ -1,9 +1,11 @@
-"""Render the README animation from ten MNIST training images and the frozen file.
+"""Render a complete program on ten MNIST training images for the README.
 
 Run from total_size/mnist-153/ with Python, NumPy and Pillow. Only the renderer
 uses Pillow. The input to every inference is a single uint8 array.
 """
 import argparse
+import hashlib
+import json
 from functools import lru_cache
 from pathlib import Path
 
@@ -11,12 +13,16 @@ import numpy as np
 from PIL import Image, ImageColor, ImageDraw, ImageFont
 
 ROOT = Path(__file__).resolve().parents[1]
-SOURCE = (ROOT / "consensus.py").read_bytes()
-PROGRAM = compile(SOURCE, "consensus.py", "exec")
-PREFIX, SYMBOLS, SUFFIX = SOURCE.decode("ascii").split("'")
-assert len(SOURCE) == 153 and len(SYMBOLS) == 54
-assert all(32 <= v <= 126 for v in SOURCE)
-WEIGHTS = 47**np.arange(6, 16)[:, None] % np.array(list(SYMBOLS.encode()))
+MODELS = {
+    "consensus": ("consensus.py", "Consensus"),
+    "tabu140": ("compact/tabu140.py", "Fourier + tabu search"),
+    "mnist147": ("../standalone/mnist147.py", "Integer powers"),
+    "mnist149": ("../standalone/mnist149.py", "Add the input image"),
+    "pda": ("mimo/candidate_covariance.py", "MIMO detection"),
+    "refocus": ("mimo/trial_refocus.py", "Partial refit"),
+    "tvq140": ("tvq/tvq140.py", "TVQ + search"),
+    "tvq153": ("tvq/tvq153.py", "TVQ + search"),
+}
 INK, GRAY, VIOLET = "#191725", "#626173", "#6531dc"
 PALE, LINE, ERROR = "#c4b3ef", "#dedce8", "#bb3b1d"
 STEPS = 18
@@ -67,17 +73,66 @@ def trace(image, strokes):
     np.testing.assert_array_equal(frame, image)
 
 
-def classify(frame):
-    # Use the submission as-is. Recompute the two intermediate arrays for display.
-    scope = {"X": frame.copy()}
-    exec(PROGRAM, scope)
-    prediction = int(scope["p"])
-    maps = frame*np.gradient(np.gradient(frame)) + 475
-    features = np.fft.irfftn(maps).T[:3, :3].flatten()
-    distances = WEIGHTS @ features
-    assert np.argmin(distances) == prediction
-    relative = (distances.max() - distances) / max(np.ptp(distances), 1e-8)
-    return prediction, features, relative
+class Classifier:
+    """Run the actual source and independently reconstruct its display values."""
+
+    def __init__(self, name):
+        filename, self.title = MODELS[name]
+        source = (ROOT / filename).read_bytes()
+        self.size = len(source)
+        if not all(32 <= v <= 126 for v in source) or np.dtype(int).itemsize != 8:
+            raise ValueError("Expected printable source and 64-bit NumPy integers")
+        quote = chr(source.split(b"[*b", 1)[1][0])
+        prefix, symbols, suffix = source.decode("ascii").split(quote)
+        self.lines = (prefix + quote, symbols, quote + suffix)
+        codes = np.array(list(symbols.encode("ascii")))
+        self.split = "test set"
+        if name.startswith("tvq"):
+            # These experiments were scored only on the training holdout.
+            records = json.loads((ROOT / f"tvq/results{self.size}.json").read_text())
+            selected, = [r for r in records if r["method"] == "tvq+search" and r.get("selected")]
+            base = ROOT / MODELS["tabu140" if self.size == 140 else "consensus"][0]
+            template = base.read_bytes().split(b"'")
+            if source != b"'".join([template[0], selected["letters"].encode(), template[2]]):
+                raise ValueError("TVQ source does not match the selected training run")
+            self.correct = selected["holdout"]
+            self.split = "training holdout"
+        else:
+            record = json.loads((ROOT.parents[1] / "results.json").read_text())["t10k"][name]
+            if hashlib.sha256(source).hexdigest() != record["source_sha256"]:
+                raise ValueError(f"Source digest mismatch for {name}")
+            self.correct = record["correct"]
+        self.program = compile(source, filename, "exec")
+        if self.size == 140:
+            self.weights = np.arange(3, 13)[:, None]**4 % codes
+        elif self.size in (147, 149):
+            self.weights = codes**np.arange(11, 21)[:, None]
+        else:
+            self.weights = 47**np.arange(6, 16)[:, None] % codes
+
+    def classify(self, frame):
+        scope = {"X": frame.copy()}
+        exec(self.program, scope)
+        prediction = int(scope["p"])
+        maps = frame * np.gradient(np.gradient(frame))
+        if self.size == 140:
+            # NumPy compares complex scores by real part first. Normalize
+            # the forward FFT for display only. It has eight frequency bins.
+            coeff = np.fft.fftn(maps).T[:2, :4].flatten()
+            scores = self.weights @ coeff
+            features = coeff.real / maps.size
+        else:
+            if self.size == 149:
+                maps += frame
+            elif self.size == 153:
+                maps += 475
+            features = np.fft.irfftn(maps).T[:3, :3].flatten()
+            scores = -(self.weights @ features)
+        if not np.isfinite(scores).all() or np.argmax(scores) != prediction:
+            raise ValueError("Displayed scores disagree with program")
+        values = scores.real
+        relative = (values - values.min()) / max(np.ptp(values), 1e-8)
+        return prediction, features, relative
 
 
 @lru_cache(maxsize=None)
@@ -97,8 +152,8 @@ def face(size, style):
     raise OSError("Install Helvetica Neue and Menlo, or the DejaVu fonts.")
 
 
-def paint(frame, tip, actual):
-    prediction, features, values = classify(frame)
+def paint(model, frame, tip, actual):
+    prediction, features, values = model.classify(frame)
     active = ERROR if tip is None and prediction != actual else VIOLET
     canvas = Image.new("RGB", (1000, 842), "white")
     d = ImageDraw.Draw(canvas)
@@ -114,10 +169,11 @@ def paint(frame, tip, actual):
         d.line((x, 255, x+36, 255), fill="#9794a8", width=4)
         d.line((x+25, 243, x+37, 255, x+25, 267), fill="#9794a8", width=4)
 
-    end = text(43, 62, "MNIST in", 54, align="l")
-    text(end+17, 67, "153 bytes", 54, VIOLET, align="l")
-    text(957, 44, "95.04%", 46, align="r")
-    text(957, 88, "9,504 / 10,000 on the test set", 21, GRAY, "normal", "r")
+    end = text(43, 42, "MNIST in", 48, align="l")
+    text(end+15, 46, f"{model.size} bytes", 48, VIOLET, align="l")
+    text(45, 91, model.title, 25, GRAY, align="l")
+    text(957, 44, f"{model.correct / 100:.2f}%", 46, align="r")
+    text(957, 90, f"{model.correct:,} / 10,000 on the {model.split}", 21, GRAY, "normal", "r")
     d.line((44, 117, 956, 117), fill=LINE, width=2)
     d.rounded_rectangle((44, 135, 284, 375), radius=15, outline=LINE, width=2)
     for y, x in zip(*np.nonzero(frame)):
@@ -128,13 +184,13 @@ def paint(frame, tip, actual):
         d.ellipse((x-9, y-9, x+9, y+9), fill=VIOLET, outline="white", width=2)
     arrow(309)
     arrow(733)
-    # Nine spatial frequencies, each with six channels. A symmetric nonlinear
+    # Each frequency has six channels. A symmetric nonlinear
     # display scale keeps small coefficients visible alongside the DC term.
     levels = np.arcsinh(features / 30)
     levels /= max(1, abs(levels).max())
     for j, v in enumerate(levels):
         col, row = divmod(j, 6)
-        x = 383 + 36*col
+        x = 383 + 36*col + (9 - len(features)//6)*18
         y = 149 + 36*row
         base = np.array([237, 235, 244])
         end = np.array([96, 35, 221] if v >= 0 else [35, 48, 76])
@@ -142,7 +198,7 @@ def paint(frame, tip, actual):
         d.rounded_rectangle((x, y, x+30, y+30), radius=5, fill=color)
     text(874, 252, str(prediction), 192, active)
     text(164, 406, "28 × 28 input", 26)
-    text(542, 406, "54 features", 26)
+    text(542, 406, f"{len(features)} features", 26)
     text(874, 406, "Prediction", 26)
 
     text(44, 463, "Relative scores", 24, align="l")
@@ -160,8 +216,8 @@ def paint(frame, tip, actual):
 
     d.rounded_rectangle((28, 628, 972, 821), radius=17, fill="#f6f5fb")
     text(52, 662, "Full Python source", 25, align="l")
-    text(949, 662, "54 learned characters", 23, VIOLET, align="r")
-    for j, line in enumerate((PREFIX+"'", SYMBOLS, "'"+SUFFIX)):
+    text(949, 662, f"{len(features)} learned characters", 23, VIOLET, align="r")
+    for j, line in enumerate(model.lines):
         text(52, 710+38*j, line, 25, VIOLET if j == 1 else INK, "mono", "l")
     return canvas
 
@@ -188,8 +244,11 @@ def shared_palette():
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--data", type=Path, default=ROOT / "data")
-    parser.add_argument("--output", type=Path, default=ROOT / "assets/consensus.gif")
+    parser.add_argument("--model", choices=MODELS, default="consensus")
+    parser.add_argument("--output", type=Path)
     args = parser.parse_args()
+    model = Classifier(args.model)
+    output = args.output or ROOT / "assets" / f"{args.model}.gif"
     images = np.fromfile(args.data / "train-images-idx3-ubyte", "B",
                          offset=16+50000*784).reshape(10000, 28, 28)
     labels = np.fromfile(args.data / "train-labels-idx1-ubyte", "B", offset=8+50000)
@@ -198,14 +257,14 @@ def main():
     for digit, strokes in STROKES.items():
         i = np.flatnonzero(labels == digit)[0]
         for frame, tip in trace(images[i], strokes):
-            visual = paint(frame, tip, digit)
+            visual = paint(model, frame, tip, digit)
             frames.append(visual.quantize(palette=palette, dither=Image.Dither.NONE))
             times.append(60 if tip is not None else 940)
-        print(f"Training image {50000+i}, label {digit}, prediction {classify(frame)[0]}")
+        print(f"Training image {50000+i}, label {digit}, prediction {model.classify(frame)[0]}")
     # Rotate the loop to start with a complete example and hold it for readability.
     frames = frames[STEPS-1:] + frames[:STEPS-1]
     times = times[STEPS-1:] + times[:STEPS-1]
-    frames[0].save(args.output, save_all=True, append_images=frames[1:],
+    frames[0].save(output, save_all=True, append_images=frames[1:],
                    duration=times, loop=0, optimize=True, disposal=1)
 
 
