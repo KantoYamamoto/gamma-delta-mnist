@@ -25,6 +25,8 @@ The lead on the reused training holdout was just two images. These measurements 
 
 To reproduce this string, use the original checked-in parents and run `python -B -m mimo.train_refocus` under the [training settings](#reproduce). To verify both test sets, run `python -m total_size.standalone.verify --all --extra` from the repository root. The local `mimo.verify.official()` helper below checks the earlier PDA program only.
 
+A [follow-up comparison](../calibration/README.md) varied the offset and recombined five characters. The original partial refit kept the highest accuracy on both tests.
+
 ### Can a straight-through estimator beat the partial refit?
 
 We [tested trainable vector quantization](../tvq/README.md) with the same 54-character decoder. The selected TVQ program reached 9,494 hits on the training holdout after discrete search, compared with 9,482 for rounding followed by the same search. The existing partial refit stayed ahead at 9,533. Starting TVQ at that existing string did not improve it.

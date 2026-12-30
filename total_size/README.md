@@ -48,6 +48,7 @@ The [140 B Fourier program](mnist-153/compact/tabu140.py) and the [153 B partial
 | Read a short classifier and replay the final search over published weights | [147 and 149 bytes](standalone/README.md) |
 | Train a 153-byte classifier from scratch and see its features as a digit is drawn | [Consensus](mnist-153/README.md) |
 | Compare three ways to fit the same 153-byte formula | [MIMO detection and partial refitting](mnist-153/mimo/README.md) |
+| Check how changing five characters or the offset affects accuracy | [Six 153-byte programs](mnist-153/calibration/README.md) |
 | Compare rounding and trainable vector quantization at 140 and 153 bytes | [TVQ and paired controls](mnist-153/tvq/README.md) |
 | See what happens when the budget drops to 140–152 bytes | [Shorter programs trained from scratch](mnist-153/compact/README.md) |
 
